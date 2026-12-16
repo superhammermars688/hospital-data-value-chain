@@ -1,0 +1,296 @@
+# Columns and tests of the costing results (layer L5) published in the marts schema. The
+# descriptions are the data dictionary of the BI export. Amounts are euro of the costing
+# year (the analysis period).
+version: 2
+models:
+- name: fct_case_cost
+  description: 'Cost per case in the costing year by every method: InEK absorption after direct, step-down and reciprocal allocation, time-driven activity-based costing and, for DRG cases, the top-down per-diem cost.'
+  columns:
+  - name: encounter_key
+    description: Pseudonymous key of the case (the stay; for an emergency or outpatient visit, the visit).
+    data_tests:
+    - unique
+    - not_null
+  - name: case_type
+    description: inpatient, day case, emergency (visit without admission) or outpatient (clinic visit).
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values: ['inpatient', 'day case', 'emergency', 'outpatient']
+  - name: department
+    description: Clinical department code (fictional hospital).
+  - name: admit_date
+    description: Local admission (or visit) date.
+  - name: discharge_date
+    description: Local discharge date; empty while still in hospital.
+  - name: los_days
+    description: Length of stay in midnights.
+  - name: cost_days
+    description: Days for the per-diem method (length of stay, at least 1).
+  - name: visits
+    description: Visits in the case (2 when an emergency visit led to the stay).
+  - name: in_drg_scope
+    description: DRG case of the costing year (admitted and discharged inside it, coded, claimed).
+  - name: drg
+    description: Diagnosis-related group of the synthetic grouper (SynDRG).
+  - name: drg_relative_weight
+    description: Cost weight of the coded DRG.
+  - name: mdc
+    description: Major diagnostic category (number).
+  - name: cost_full
+    description: Full cost (InEK absorption after the allocation method of the configuration, depreciation included).
+  - name: cost_inek
+    description: Cost in the InEK scope (full cost without depreciation, which InEK leaves out as investment cost).
+  - name: depreciation
+    description: Depreciation carried by the case.
+  - name: individual_cost
+    description: Individual costs (expensive drugs, implants, procedure sets documented for the case).
+  - name: cost_direct
+    description: Full cost with the indirect cost centres allocated by the direct method.
+  - name: cost_step_down
+    description: Full cost with the step-down method.
+  - name: cost_reciprocal
+    description: Full cost with the reciprocal method.
+  - name: cost_tdabc
+    description: Cost by time-driven activity-based costing (capacity used, at the practical-capacity rate, plus materials).
+  - name: cost_per_diem
+    description: 'DRG cases: top-down cost (the DRG cases'' total InEK cost per day times the case''s days).'
+- name: fct_case_cost_matrix
+  description: Cost of every DRG case per cost-centre group and cost-type group (the InEK cost matrix of one case).
+  columns:
+  - name: encounter_key
+    description: Pseudonymous key of the case.
+    data_tests:
+    - not_null
+  - name: cost_centre_group
+    description: 'Cost-centre group (InEK Anlage 6): 01 normal ward, 02 intensive care, 04 theatre, 05 anaesthesia, 06 delivery suite, 07 cardiac diagnostics, 08 endoscopy, 09 radiology, 10 laboratory, 12 therapy, 13 patient admission (emergency).'
+  - name: cost_type_group
+    description: 'Cost-type group (InEK Anlage 4.1): 1 physicians, 2 nursing, 3 medical-technical and functional service, 4a/4b drugs (overhead/individual), 5 implants, 6a/6b other medical supplies (overhead/individual), 6c purchased medical services, 7 medical infrastructure, 8 non-medical infrastructure, dep depreciation.'
+  - name: amount
+    description: Cost (euro).
+- name: mart_cost_matrix
+  description: InEK cost matrix of all DRG cases of the costing year, total and per case.
+  columns:
+  - name: cost_centre_group
+    description: Cost-centre group (InEK Anlage 6).
+  - name: cost_type_group
+    description: Cost-type group (InEK Anlage 4.1); dep is depreciation.
+  - name: in_inek_scope
+    description: False for depreciation, which InEK leaves out.
+  - name: amount
+    description: Cost of all DRG cases (euro).
+  - name: per_case
+    description: Cost per DRG case (euro).
+- name: mart_drg_cost
+  description: Cost per DRG for the DRG cases of the costing year, with the cost of every method.
+  columns:
+  - name: drg
+    description: Diagnosis-related group (SynDRG).
+    data_tests:
+    - unique
+    - not_null
+  - name: drg_label
+    description: Name of the DRG.
+  - name: mdc
+    description: Major diagnostic category (number).
+  - name: partition
+    description: 'DRG partition: O operative, M medical, E error DRG (not groupable).'
+  - name: relative_weight
+    description: Cost weight of the DRG.
+  - name: cases
+    description: DRG cases.
+  - name: mean_los_days
+    description: Mean length of stay (midnights).
+  - name: cost_inek
+    description: InEK cost of the cases (without depreciation).
+  - name: cost_full
+    description: Full cost of the cases.
+  - name: mean_cost_inek
+    description: Mean InEK cost per case.
+  - name: mean_cost_full
+    description: Mean full cost per case.
+  - name: mean_cost_direct
+    description: Mean full cost per case with the direct allocation method.
+  - name: mean_cost_step_down
+    description: Mean full cost per case with the step-down method.
+  - name: mean_cost_reciprocal
+    description: Mean full cost per case with the reciprocal method.
+  - name: mean_cost_tdabc
+    description: Mean cost per case by time-driven activity-based costing.
+  - name: mean_cost_per_diem
+    description: Mean top-down per-diem cost per case.
+  - name: mean_individual_cost
+    description: Mean individual cost per case.
+  - name: cost_cv
+    description: Coefficient of variation of the InEK cost per case (homogeneity of the DRG).
+- name: mart_disease_cost
+  description: 'Full cost per disease group (a DRG without its complication split) for the DRG cases of the costing year: how much it adds up to and what one case costs. Groups under the small-cell limit are left out.'
+  columns:
+  - name: base_drg
+    description: Disease group (the first five characters of the DRG).
+    data_tests:
+    - unique
+    - not_null
+  - name: disease
+    description: Plain name of the disease group.
+    data_tests:
+    - not_null
+  - name: mdc_label
+    description: Name of the major diagnostic category (body system).
+  - name: cost_rank
+    description: Position by total full cost (1 is the largest).
+  - name: cases
+    description: DRG cases.
+  - name: mean_los_days
+    description: Mean length of stay (midnights).
+  - name: cost_full
+    description: Full cost of the cases.
+  - name: cost_share
+    description: Share of the full cost of all DRG cases (small groups included in the total).
+  - name: cumulative_share
+    description: Share of this group and all larger ones together.
+  - name: mean_cost_full
+    description: Mean full cost per case.
+  - name: cost_q1
+    description: A quarter of the cases cost less than this.
+  - name: cost_median
+    description: Half of the cases cost less than this.
+  - name: cost_q3
+    description: Three quarters of the cases cost less than this.
+- name: mart_disease_cost_area
+  description: 'What one case of a disease group is made of: mean full cost per case by area of the hospital.'
+  columns:
+  - name: base_drg
+    description: Disease group.
+    data_tests:
+    - not_null
+  - name: disease
+    description: Plain name of the disease group.
+  - name: cost_rank
+    description: Position by total full cost.
+  - name: area_order
+    description: Order of the areas on charts.
+  - name: area
+    description: 'Area of the hospital: ward, theatre and anaesthesia, intensive care, heart catheter lab, delivery suite, diagnostics and therapy, emergency department.'
+  - name: cases
+    description: DRG cases of the disease group.
+  - name: cases_in_area
+    description: Cases of the group that used the area. Areas under the small-cell limit have no row.
+  - name: mean_cost_full
+    description: Mean full cost in this area per case of the group.
+  - name: share_of_case
+    description: Share of the area in the cost of a case.
+- name: mart_disease_cost_level
+  description: 'Why the same disease varies: full cost and length of stay by level of complications, for the disease groups the grouper splits. Levels under the small-cell limit are left out.'
+  columns:
+  - name: base_drg
+    description: Disease group.
+    data_tests:
+    - not_null
+  - name: disease
+    description: Plain name of the disease group.
+  - name: cost_rank
+    description: Position of the disease group by total full cost.
+  - name: level_order
+    description: 1 none, 2 some, 3 major.
+  - name: complications
+    description: 'Complications or comorbidities coded: None, Some, Major.'
+  - name: cases
+    description: DRG cases.
+  - name: mean_los_days
+    description: Mean length of stay (midnights).
+  - name: mean_cost_full
+    description: Mean full cost per case.
+  - name: cost_q1
+    description: A quarter of the cases cost less than this.
+  - name: cost_q3
+    description: Three quarters of the cases cost less than this.
+- name: mart_cost_allocation
+  description: Flows of the indirect cost allocation by method, from each indirect cost centre to each final cost centre.
+  columns:
+  - name: method
+    description: direct, step_down or reciprocal.
+  - name: step_order
+    description: 'Step-down: position of the sender in the order of closing (highest cost first).'
+  - name: sender
+    description: Indirect cost centre (finance code).
+  - name: sender_code
+    description: Clinical code of the sender.
+  - name: sender_name
+    description: Name of the sender.
+  - name: receiver
+    description: Final cost centre (finance code).
+  - name: receiver_code
+    description: Clinical code of the receiver.
+  - name: receiver_name
+    description: Name of the receiver.
+  - name: cost_type_group
+    description: 'Cost-type group on arrival: 7 from medical, 8 from non-medical infrastructure, dep for depreciation.'
+  - name: amount
+    description: Cost passed on (euro).
+- name: mart_cost_centre
+  description: 'Every cost centre through the full-cost system: ledger, moves of step 1, primary cost, allocation by method, full cost and the capacity view of time-driven costing.'
+  columns:
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - unique
+    - not_null
+  - name: cost_centre_code
+    description: Clinical code of the cost centre.
+  - name: cost_centre_name
+    description: Name of the cost centre.
+  - name: cost_centre_kind
+    description: 'Kind: ward, icu, service, outpatient, med_infra, nonmed_infra.'
+  - name: cost_centre_group
+    description: Cost-centre group (InEK Anlage 6) of a direct cost centre.
+  - name: ledger_cost
+    description: Cost booked in the ledger of the costing year.
+  - name: personnel_moved
+    description: Personnel cost received minus personnel cost given in step 1 (hours worked elsewhere).
+  - name: energy_moved
+    description: Energy cost received minus energy cost given in step 1 (meters and floor area).
+  - name: primary_cost
+    description: Cost after step 1 (ledger + personnel_moved + energy_moved).
+  - name: allocated_direct
+    description: 'Indirect cost allocation, direct method: received (final cost centres) or passed on (negative, indirect ones).'
+  - name: allocated_step_down
+    description: Indirect cost allocation, step-down method.
+  - name: allocated_reciprocal
+    description: Indirect cost allocation, reciprocal method.
+  - name: full_cost_direct
+    description: Primary cost + allocation, direct method (zero for indirect cost centres).
+  - name: full_cost_step_down
+    description: Primary cost + allocation, step-down method.
+  - name: full_cost_reciprocal
+    description: Primary cost + allocation, reciprocal method.
+  - name: capacity_kind
+    description: 'Time-driven costing: the capacity resource (beds, rooms, cubicles, places, staff, booked slots).'
+  - name: usage_driver
+    description: 'Time-driven costing: the time measure of use.'
+  - name: capacity_minutes
+    description: Practical capacity in the costing year (minutes).
+  - name: used_minutes
+    description: Minutes used by patients.
+  - name: utilisation
+    description: Used / practical capacity.
+  - name: capacity_cost
+    description: Capacity cost (full cost without materials and individual costs, reciprocal method).
+  - name: rate_per_minute
+    description: Capacity cost rate (capacity cost / practical capacity).
+  - name: unused_capacity_cost
+    description: Cost of the capacity no patient used.
+- name: mart_cost_reconciliation
+  description: 'Success criterion S5 per method: ledger = cases + unused capacity + not attributable, difference to the cent.'
+  columns:
+  - name: method
+    description: inek_direct, inek_step_down, inek_reciprocal or tdabc.
+  - name: method_label
+    description: Name of the method.
+  - name: line_no
+    description: Line of the reconciliation (1 ledger ... 8 difference).
+  - name: line
+    description: Name of the line.
+  - name: amount
+    description: Amount (euro, exact decimal sum rounded to the cent).

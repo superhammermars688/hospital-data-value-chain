@@ -1,0 +1,46 @@
+# Models of the full-cost system (layer L5, schema costing). Method: docs/methods/L5_costing.md;
+# parameters: config/costing.yaml.
+version: 2
+models:
+- name: cost_ledger
+  description: General ledger of the costing year by month, cost centre and account.
+- name: cost_staff_hours
+  description: Hours worked per employee, month and cost centre, as booked and with hours flagged by check Q10 moved back to the employee's usual cost centres.
+- name: cost_personnel_key
+  description: Key of the personnel cost allocation (InEK Kap. 4.2) per month, paying cost centre, staff group and working cost centre.
+- name: cost_energy_key
+  description: Key of the energy allocation per month and cost centre (zone meter, then floor area).
+- name: cost_activity
+  description: Activity of the costing year per visit, cost centre, measure and item.
+- name: cost_individual
+  description: Documented drugs, implants and procedure sets per visit (candidate individual costs).
+- name: cost_allocation_base
+  description: Quantities behind the keys of the indirect cost allocation per cost centre.
+- name: cost_centre_primary
+  description: Cost per cost centre and account after step 1, with its cost-type group.
+  columns:
+  - name: cost_type_group
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values: ['1', '2', '3', '4a', '6a', '6c', '7', '8', 'dep', '5']
+- name: cost_allocation
+  description: Allocation flows from indirect to final cost centres by method, sender, receiver and account.
+  columns:
+  - name: method
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: ['direct', 'step_down', 'reciprocal']
+- name: cost_case
+  description: InEK case cost per visit, cost centre and cost-type group; rows without a visit are not attributable.
+- name: cost_capacity
+  description: Time-driven activity-based costing per cost centre with a time-driven resource.
+  columns:
+  - name: cost_centre
+    data_tests:
+    - unique
+    - not_null
+- name: cost_case_method
+  description: Cost per visit under each method; the row without a visit holds what is not attributable.

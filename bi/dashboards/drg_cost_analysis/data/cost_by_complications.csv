@@ -1,0 +1,25 @@
+Rank,Disease,Level order,Complications,Cases,Mean stay (days),Cost per case,Lower quartile,Upper quartile
+1,Pneumonia,1,None,243,5.7654,4253.0,2775.47,5166.69
+1,Pneumonia,2,Some,429,6.3217,5027.87,3104.99,6341.51
+1,Pneumonia,3,Major,374,7.7888,7060.32,3765.68,9101.59
+2,Stroke,1,None,145,9.0,6904.95,4084.87,8608.7
+2,Stroke,2,Some,239,9.9163,7796.19,4418.37,10003.27
+2,Stroke,3,Major,228,11.8816,9992.05,5876.82,12187.8
+3,Heart failure,1,None,102,6.3137,4824.8,3038.46,5717.15
+3,Heart failure,2,Some,358,6.9525,5447.8,3398.97,7277.48
+3,Heart failure,3,Major,336,8.4018,6963.41,4235.45,8587.88
+4,Planned knee replacement,1,None,221,5.2534,8508.93,7596.41,9200.99
+4,Planned knee replacement,2,Some,202,6.0198,8899.98,7871.79,9729.29
+4,Planned knee replacement,3,Major,60,7.3333,9611.04,8429.02,10642.17
+5,Planned hip replacement,1,None,189,5.1534,7790.61,6923.08,8393.84
+5,Planned hip replacement,2,Some,191,5.6178,8098.87,7314.16,8746.26
+5,Planned hip replacement,3,Major,69,7.1884,9050.73,8026.44,9694.54
+6,Sepsis,1,None,34,7.0588,6087.79,3812.88,7364.97
+6,Sepsis,2,Some,142,8.6127,9423.87,5190.59,11915.71
+6,Sepsis,3,Major,160,9.8438,12845.54,7232.13,16470.67
+7,COPD flare-up,1,None,182,6.6209,4638.19,3105.36,5597.94
+7,COPD flare-up,2,Some,254,7.0118,5311.96,3465.56,6426.92
+7,COPD flare-up,3,Major,157,8.8726,7564.11,4227.39,9231.41
+8,"Heart attack, catheter treatment",1,None,104,4.1635,5748.55,4711.33,6593.8
+8,"Heart attack, catheter treatment",2,Some,204,5.2794,7764.26,5589.17,9862.18
+8,"Heart attack, catheter treatment",3,Major,123,6.0163,9269.04,6703.12,11611.83

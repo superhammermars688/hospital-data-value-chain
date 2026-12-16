@@ -1,0 +1,33 @@
+# macOS and exFAT side files
+._*
+.DS_Store
+
+# Generated data
+data/*
+!data/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.venv/
+build/
+dist/
+
+# Web
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+
+# Editors
+.vscode/
+.idea/
+
+# Tableau recovery and lock files
+.~*
+*.twbr

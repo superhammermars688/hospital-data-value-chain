@@ -1,0 +1,49 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: >
+      What the platform receives, unchanged (loaded by src/hdvc/platform/ingest.py):
+      HL7 v2 messages from the integration engine, batch files from the landing zone,
+      the FHIR Bulk Data export, database extracts and reference data.
+    tables:
+      - name: hl7_message
+        description: HL7 v2.5.1 messages delivered to the platform link (ER7 text), with the time the platform acknowledged them.
+      - name: engine_delivery
+        description: The integration engine's delivery log, one row per message and destination.
+      - name: engine_error_queue
+      - name: landing_file
+        description: The engine's batch-file log, with the result of the SHA-256 check against the landing zone.
+      - name: file_nursing_acuity
+      - name: file_theatre_or_cases
+      - name: file_materials_issues
+      - name: file_coding_coded_cases
+      - name: file_hr_payroll
+      - name: file_erp_gl_entries
+      - name: file_facilities_meter_readings
+      - name: fhir_resource
+        description: FHIR R4 resources from the Bulk Data export, one JSON document per row.
+      - name: db_pas_waiting_list
+      - name: db_epr_triage
+      - name: db_pharmacy_stations
+      - name: db_pharmacy_drug_catalogue
+      - name: db_pharmacy_ward_stock_issues
+      - name: db_materials_item_master
+      - name: db_materials_implants
+      - name: db_hr_employees
+      - name: db_hr_roster_hours
+      - name: db_erp_cost_centres
+      - name: db_erp_accounts
+      - name: db_erp_fixed_assets
+      - name: db_erp_ap_invoices
+      - name: db_erp_budget
+      - name: db_erp_budget_activity
+      - name: db_facilities_areas
+      - name: ref_departments
+      - name: ref_cost_centres
+      - name: ref_drg_catalogue
+      - name: ref_diagnoses
+      - name: ref_lab_tests
+      - name: ref_imaging_exams
+      - name: ref_procedures

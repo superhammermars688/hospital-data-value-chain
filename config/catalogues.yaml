@@ -1,0 +1,499 @@
+# Catalogues of the Synthetic General Hospital.
+#
+# Code systems (see THIRD_PARTY_NOTICES.md and docs/decisions.md, D-007):
+#   diagnoses   WHO ICD-10 three-character categories as identifiers; labels are our own wording
+#   lab tests   LOINC codes; labels are our own short wording; units in UCUM
+#   procedures  fictional codes (PRC-...)
+#   drugs       fictional codes (SYN-D...) with International Nonproprietary Names (INN)
+#   materials   fictional codes (SYN-M...)
+#   imaging     fictional exam codes; modality codes follow DICOM (CT, MR, DX, US)
+# All prices are synthetic assumptions in EUR (2025 price level), chosen to be of a
+# plausible order of magnitude; they are not prices of any real hospital or supplier.
+
+# Own short labels for every ICD-10 category used anywhere in the model.
+diagnosis_labels:
+  A08: Viral intestinal infection
+  A09: Infectious gastroenteritis and colitis
+  A41: Sepsis
+  C18: Malignant neoplasm of colon
+  C50: Malignant neoplasm of breast
+  C61: Malignant neoplasm of prostate
+  C67: Malignant neoplasm of bladder
+  D12: Benign neoplasm of colon
+  D25: Uterine leiomyoma
+  D50: Iron deficiency anaemia
+  D62: Acute anaemia after bleeding
+  E04: Non-toxic goitre
+  E10: Type 1 diabetes
+  E11: Type 2 diabetes
+  E43: Severe malnutrition
+  E66: Obesity
+  E78: Disorder of lipid metabolism
+  E86: Volume depletion
+  E87: Fluid and electrolyte disorder
+  F03: Dementia
+  F05: Delirium
+  F10: Alcohol-related disorder
+  G20: Parkinson disease
+  G35: Multiple sclerosis
+  G40: Epilepsy
+  G43: Migraine
+  G45: Transient ischaemic attack
+  G56: Carpal tunnel syndrome
+  I10: Hypertension
+  I21: Acute myocardial infarction
+  I25: Chronic ischaemic heart disease
+  I48: Atrial fibrillation and flutter
+  I50: Heart failure
+  I61: Intracerebral haemorrhage
+  I63: Ischaemic stroke
+  J06: Acute upper respiratory infection
+  J18: Pneumonia
+  J21: Acute bronchiolitis
+  J44: Chronic obstructive pulmonary disease
+  J45: Asthma
+  J96: Respiratory failure
+  K21: Gastro-oesophageal reflux disease
+  K35: Acute appendicitis
+  K40: Inguinal hernia
+  K50: Crohn disease
+  K56: Intestinal obstruction
+  K57: Diverticular disease of intestine
+  K58: Irritable bowel syndrome
+  K70: Alcoholic liver disease
+  K80: Gallstone disease
+  K83: Disease of bile duct
+  K85: Acute pancreatitis
+  K92: Gastrointestinal bleeding
+  L02: Skin abscess
+  L03: Cellulitis
+  L89: Pressure ulcer
+  M16: Osteoarthritis of hip
+  M17: Osteoarthritis of knee
+  M23: Internal derangement of knee
+  M51: Intervertebral disc disorder
+  M54: Back pain
+  N10: Acute pyelonephritis
+  N17: Acute kidney injury
+  N18: Chronic kidney disease
+  N20: Kidney and ureter stones
+  N32: Other bladder disorder
+  N39: Urinary tract infection
+  N40: Benign prostatic hyperplasia
+  N92: Excessive or irregular menstruation
+  O02: Missed miscarriage
+  O80: Spontaneous vaginal delivery
+  O82: Caesarean delivery
+  R00: Abnormal heartbeat
+  R07: Chest pain
+  R10: Abdominal and pelvic pain
+  R42: Dizziness
+  R50: Fever of unknown origin
+  R51: Headache
+  R54: Age-related frailty
+  R55: Syncope and collapse
+  R56: Convulsions
+  R62: Delayed physiological development
+  S00: Superficial injury of head
+  S52: Fracture of forearm
+  S61: Open wound of wrist and hand
+  S62: Fracture of wrist and hand
+  S72: Fracture of femur
+  S80: Superficial injury of lower leg
+  S82: Fracture of lower leg and ankle
+  S93: Sprain of ankle
+  T78: Allergic reaction
+  Z00: General health check
+  Z34: Supervision of normal pregnancy
+  Z35: Supervision of high-risk pregnancy
+  Z51: Encounter for chemotherapy
+
+# Secondary diagnoses (comorbidities and complications). `cc` is the SynDRG
+# complication-and-comorbidity level (0 = none ... 4 = catastrophic). `prev` gives the
+# base prevalence for the age bands <50, 50-69 and 70+; a case-mix group's `comorb`
+# factor multiplies it.
+secondary_diagnoses:
+  - {code: I10, cc: 0, prev: [0.08, 0.38, 0.62]}
+  - {code: E11, cc: 1, prev: [0.03, 0.14, 0.24]}
+  - {code: E66, cc: 0, prev: [0.07, 0.13, 0.09]}
+  - {code: E78, cc: 0, prev: [0.03, 0.18, 0.25]}
+  - {code: N18, cc: 2, prev: [0.01, 0.05, 0.17]}
+  - {code: I48, cc: 1, prev: [0.005, 0.05, 0.18]}
+  - {code: I50, cc: 3, prev: [0.003, 0.035, 0.13]}
+  - {code: J44, cc: 2, prev: [0.01, 0.06, 0.11]}
+  - {code: F03, cc: 2, prev: [0.0, 0.01, 0.11]}
+  - {code: E87, cc: 2, prev: [0.02, 0.05, 0.11]}
+  - {code: D62, cc: 2, prev: [0.01, 0.03, 0.05]}
+  - {code: E43, cc: 3, prev: [0.002, 0.008, 0.035]}
+  - {code: J96, cc: 4, prev: [0.003, 0.008, 0.025]}
+  - {code: F10, cc: 1, prev: [0.035, 0.045, 0.02]}
+  - {code: L89, cc: 2, prev: [0.0, 0.004, 0.025]}
+  - {code: N17, cc: 3, prev: [0.004, 0.015, 0.04]}
+
+# Procedures. `resource` is the scarce resource used in the simulation:
+# OR (operating room), CATH, ENDO, DEL (delivery room), DCU (day-care place only),
+# or WARD (done on the ward, no scarce resource). Minutes are median durations
+# (log-normal, sigma 0.25) from start to end of the procedure itself; `turnover` is the
+# room cleaning and set-up time. `or_class` marks procedures that count as major
+# procedures for SynDRG grouping. `set` and `implant` link to materials below.
+procedures:
+  pci: {code: PRC-CAR-001, label: Percutaneous coronary intervention with stent, resource: CATH, minutes: 70, turnover: 20, or_class: true, set: M2101, implant: {item: M3101, qty_mean: 1.6}}
+  angio: {code: PRC-CAR-002, label: Diagnostic coronary angiography, resource: CATH, minutes: 40, turnover: 15, or_class: false, set: M2102}
+  ablation: {code: PRC-CAR-003, label: Catheter ablation of arrhythmia, resource: CATH, minutes: 150, turnover: 25, or_class: true, set: M2103}
+  ogd: {code: PRC-GAS-001, label: Upper gastrointestinal endoscopy, resource: ENDO, minutes: 20, turnover: 10, or_class: false, set: M2201}
+  colonoscopy_polypectomy: {code: PRC-GAS-002, label: Colonoscopy with polypectomy, resource: ENDO, minutes: 40, turnover: 10, or_class: false, set: M2202}
+  ercp: {code: PRC-GAS-003, label: Endoscopic retrograde cholangiography with stenting, resource: ENDO, minutes: 55, turnover: 15, or_class: true, set: M2203}
+  thrombolysis: {code: PRC-NEU-001, label: Intravenous thrombolysis, resource: WARD, minutes: 60, turnover: 0, or_class: false}
+  lap_appendectomy: {code: PRC-SUR-001, label: Laparoscopic appendectomy, resource: OR, minutes: 55, turnover: 25, or_class: true, set: M2301, anaesthesia: general}
+  lap_cholecystectomy: {code: PRC-SUR-002, label: Laparoscopic cholecystectomy, resource: OR, minutes: 70, turnover: 25, or_class: true, set: M2302, anaesthesia: general}
+  hernia_repair: {code: PRC-SUR-003, label: Inguinal hernia repair with mesh, resource: OR, minutes: 55, turnover: 20, or_class: true, set: M2303, anaesthesia: general}
+  colectomy: {code: PRC-SUR-004, label: Partial colectomy, resource: OR, minutes: 175, turnover: 30, or_class: true, set: M2304, anaesthesia: general}
+  laparotomy: {code: PRC-SUR-005, label: Laparotomy with adhesiolysis or resection, resource: OR, minutes: 120, turnover: 30, or_class: true, set: M2305, anaesthesia: general}
+  sigmoid_resection: {code: PRC-SUR-006, label: Sigmoid resection, resource: OR, minutes: 150, turnover: 30, or_class: true, set: M2304, anaesthesia: general}
+  debridement: {code: PRC-SUR-007, label: Surgical debridement of soft tissue, resource: OR, minutes: 35, turnover: 20, or_class: true, set: M2306, anaesthesia: general}
+  thyroidectomy: {code: PRC-SUR-008, label: Thyroidectomy, resource: OR, minutes: 100, turnover: 25, or_class: true, set: M2307, anaesthesia: general}
+  hip_fracture_surgery: {code: PRC-ORT-001, label: Osteosynthesis or hemiarthroplasty of proximal femur, resource: OR, minutes: 85, turnover: 30, or_class: true, set: M2401, implant: {item: M3201, qty_mean: 1.0}, anaesthesia: spinal}
+  tha: {code: PRC-ORT-002, label: Total hip replacement, resource: OR, minutes: 95, turnover: 35, or_class: true, set: M2402, implant: {item: M3202, qty_mean: 1.0}, anaesthesia: spinal}
+  tka: {code: PRC-ORT-003, label: Total knee replacement, resource: OR, minutes: 105, turnover: 35, or_class: true, set: M2402, implant: {item: M3203, qty_mean: 1.0}, anaesthesia: spinal}
+  orif_forearm: {code: PRC-ORT-004, label: Open reduction and plate fixation of forearm, resource: OR, minutes: 70, turnover: 25, or_class: true, set: M2403, implant: {item: M3204, qty_mean: 1.0}, anaesthesia: general}
+  orif_ankle: {code: PRC-ORT-005, label: Open reduction and fixation of ankle, resource: OR, minutes: 80, turnover: 25, or_class: true, set: M2403, implant: {item: M3205, qty_mean: 1.0}, anaesthesia: spinal}
+  discectomy: {code: PRC-ORT-006, label: Lumbar discectomy, resource: OR, minutes: 100, turnover: 25, or_class: true, set: M2404, anaesthesia: general}
+  arthroscopy: {code: PRC-ORT-007, label: Knee arthroscopy, resource: OR, minutes: 40, turnover: 20, or_class: true, set: M2405, anaesthesia: general}
+  carpal_tunnel_release: {code: PRC-ORT-008, label: Carpal tunnel release, resource: OR, minutes: 22, turnover: 15, or_class: true, set: M2406, anaesthesia: local}
+  ureteroscopy: {code: PRC-URO-001, label: Ureteroscopy with stone removal, resource: OR, minutes: 50, turnover: 20, or_class: true, set: M2501, anaesthesia: general}
+  turp: {code: PRC-URO-002, label: Transurethral resection of prostate, resource: OR, minutes: 60, turnover: 20, or_class: true, set: M2502, anaesthesia: spinal}
+  turbt: {code: PRC-URO-003, label: Transurethral resection of bladder tumour, resource: OR, minutes: 40, turnover: 20, or_class: true, set: M2502, anaesthesia: general}
+  prostatectomy: {code: PRC-URO-004, label: Radical prostatectomy, resource: OR, minutes: 180, turnover: 30, or_class: true, set: M2503, anaesthesia: general}
+  cystoscopy: {code: PRC-URO-005, label: Diagnostic cystoscopy, resource: DCU, minutes: 20, turnover: 10, or_class: false, set: M2504}
+  vaginal_delivery: {code: PRC-OBG-001, label: Assisted spontaneous delivery, resource: DEL, minutes: 420, turnover: 30, or_class: false, set: M2601}
+  caesarean_section: {code: PRC-OBG-002, label: Caesarean section, resource: OR, minutes: 50, turnover: 25, or_class: true, set: M2602, anaesthesia: spinal}
+  hysterectomy: {code: PRC-OBG-003, label: Laparoscopic hysterectomy, resource: OR, minutes: 110, turnover: 25, or_class: true, set: M2603, anaesthesia: general}
+  breast_surgery: {code: PRC-OBG-004, label: Breast-conserving surgery with sentinel node, resource: OR, minutes: 90, turnover: 25, or_class: true, set: M2604, anaesthesia: general}
+  curettage: {code: PRC-OBG-005, label: Uterine curettage, resource: OR, minutes: 20, turnover: 15, or_class: true, set: M2605, anaesthesia: general}
+  chemotherapy_session: {code: PRC-INT-001, label: Intravenous chemotherapy session, resource: DCU, minutes: 240, turnover: 15, or_class: false}
+
+# Imaging exams. Minutes are room time per exam. `contrast` is the probability that
+# contrast medium is used (material M2701).
+imaging_exams:
+  XR-CHEST: {modality: DX, label: Chest radiograph, minutes: 8, contrast: 0.0}
+  XR-EXT: {modality: DX, label: Radiograph of extremity, minutes: 8, contrast: 0.0}
+  XR-PELVIS: {modality: DX, label: Radiograph of pelvis and hip, minutes: 8, contrast: 0.0}
+  XR-SPINE: {modality: DX, label: Radiograph of spine, minutes: 10, contrast: 0.0}
+  CT-HEAD: {modality: CT, label: CT of head, minutes: 10, contrast: 0.0}
+  CT-ANGIO: {modality: CT, label: CT angiography of head and neck vessels, minutes: 15, contrast: 1.0}
+  CT-CHEST: {modality: CT, label: CT of chest, minutes: 12, contrast: 0.6}
+  CT-ABD: {modality: CT, label: CT of abdomen and pelvis, minutes: 15, contrast: 0.8}
+  CT-EXT: {modality: CT, label: CT of extremity, minutes: 12, contrast: 0.0}
+  MR-HEAD: {modality: MR, label: MRI of head, minutes: 35, contrast: 0.3}
+  MR-SPINE: {modality: MR, label: MRI of spine, minutes: 35, contrast: 0.1}
+  MR-KNEE: {modality: MR, label: MRI of knee, minutes: 30, contrast: 0.0}
+  MR-PELVIS: {modality: MR, label: MRI of pelvis, minutes: 40, contrast: 0.7}
+  US-ABD: {modality: US, label: Ultrasound of abdomen, minutes: 20, contrast: 0.0}
+  US-RENAL: {modality: US, label: Ultrasound of kidneys and bladder, minutes: 15, contrast: 0.0}
+  US-OBST: {modality: US, label: Obstetric ultrasound, minutes: 20, contrast: 0.0}
+  US-PELVIS: {modality: US, label: Ultrasound of pelvis, minutes: 20, contrast: 0.0}
+  US-ECHO: {modality: US, label: Transthoracic echocardiography, minutes: 30, contrast: 0.0}
+  US-DOPPLER: {modality: US, label: Doppler ultrasound of vessels, minutes: 25, contrast: 0.0}
+  US-THYROID: {modality: US, label: Ultrasound of thyroid, minutes: 15, contrast: 0.0}
+  US-BREAST: {modality: US, label: Ultrasound of breast, minutes: 15, contrast: 0.0}
+
+# Laboratory tests: LOINC code, our own short label, UCUM unit, normal and abnormal
+# value distributions (mean, sd; values are drawn from a normal distribution and
+# truncated at `floor`), reference range, and reagent cost per test (EUR).
+# `repeat_minutes`: a test listed more than once in a panel is a serial test, drawn
+# again after this many minutes as a new specimen (troponin 0 h / 3 h; glucose
+# profile; serial haemoglobin); 0 for a second blood-culture set taken at once.
+lab_tests:
+  "718-7": {label: Haemoglobin, unit: g/dL, normal: [13.6, 1.3], abnormal: [9.4, 1.5], ref: [12.0, 17.5], floor: 3.0, cost: 0.9, repeat_minutes: 360}
+  "6690-2": {label: Leukocytes, unit: 10*3/uL, normal: [7.4, 1.8], abnormal: [15.5, 4.5], ref: [4.0, 10.0], floor: 0.3, cost: 0.9}
+  "777-3": {label: Platelets, unit: 10*3/uL, normal: [255, 55], abnormal: [105, 40], ref: [150, 400], floor: 5, cost: 0.9}
+  "2951-2": {label: Sodium, unit: mmol/L, normal: [140, 2.3], abnormal: [129, 3.5], ref: [135, 145], floor: 110, cost: 0.6}
+  "2823-3": {label: Potassium, unit: mmol/L, normal: [4.2, 0.35], abnormal: [5.7, 0.5], ref: [3.5, 5.1], floor: 2.0, cost: 0.6}
+  "2160-0": {label: Creatinine, unit: mg/dL, normal: [0.9, 0.18], abnormal: [2.3, 0.8], ref: [0.6, 1.2], floor: 0.2, cost: 0.7}
+  "1988-5": {label: C-reactive protein, unit: mg/L, normal: [3.0, 2.0], abnormal: [95, 55], ref: [0.0, 5.0], floor: 0.1, cost: 1.8}
+  "2345-7": {label: Glucose, unit: mmol/L, normal: [5.4, 0.7], abnormal: [12.5, 4.0], ref: [3.9, 7.8], floor: 1.5, cost: 0.5, repeat_minutes: 240}
+  "10839-9": {label: Troponin I (cardiac), unit: ng/mL, normal: [0.012, 0.006], abnormal: [2.8, 2.2], ref: [0.0, 0.04], floor: 0.001, cost: 6.5, repeat_minutes: 180}
+  "33762-6": {label: NT-proBNP, unit: pg/mL, normal: [130, 70], abnormal: [4800, 3200], ref: [0, 300], floor: 5, cost: 14.0}
+  "6301-6": {label: INR, unit: "{INR}", normal: [1.0, 0.07], abnormal: [2.4, 0.6], ref: [0.8, 1.2], floor: 0.7, cost: 1.2}
+  "14979-9": {label: aPTT, unit: s, normal: [30, 3], abnormal: [46, 8], ref: [25, 37], floor: 15, cost: 1.4}
+  "1920-8": {label: AST, unit: U/L, normal: [24, 7], abnormal: [150, 85], ref: [0, 40], floor: 5, cost: 0.6}
+  "1742-6": {label: ALT, unit: U/L, normal: [25, 9], abnormal: [165, 90], ref: [0, 41], floor: 4, cost: 0.6}
+  "1975-2": {label: Bilirubin (total), unit: mg/dL, normal: [0.7, 0.25], abnormal: [4.2, 2.0], ref: [0.1, 1.2], floor: 0.1, cost: 0.6}
+  "1751-7": {label: Albumin, unit: g/dL, normal: [4.1, 0.35], abnormal: [2.8, 0.4], ref: [3.5, 5.2], floor: 1.2, cost: 0.6}
+  "3040-3": {label: Lipase, unit: U/L, normal: [36, 12], abnormal: [950, 600], ref: [0, 60], floor: 3, cost: 1.5}
+  "2524-7": {label: Lactate, unit: mmol/L, normal: [1.2, 0.35], abnormal: [4.3, 1.6], ref: [0.5, 2.2], floor: 0.3, cost: 2.0}
+  "33959-8": {label: Procalcitonin, unit: ng/mL, normal: [0.05, 0.03], abnormal: [6.5, 5.0], ref: [0.0, 0.5], floor: 0.01, cost: 18.0}
+  "4548-4": {label: HbA1c, unit: "%", normal: [5.4, 0.35], abnormal: [8.6, 1.5], ref: [4.0, 5.6], floor: 3.5, cost: 3.5}
+  "3016-3": {label: TSH, unit: "m[IU]/L", normal: [2.0, 0.8], abnormal: [7.5, 3.0], ref: [0.4, 4.0], floor: 0.01, cost: 3.0}
+  "600-7": {label: Blood culture, unit: null, categorical: [No growth, Growth detected], abnormal_share: 0.3, cost: 22.0, repeat_minutes: 0}
+
+# Lab panels by profile. `first` is drawn at admission (or the visit), `follow` on
+# later draw days every `interval` days. `abnormal` is the probability that a result
+# of this profile follows the abnormal distribution.
+lab_profiles:
+  none: {first: [], follow: [], interval: 0, abnormal: 0.0}
+  basic: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5"], follow: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "1988-5"], interval: 2, abnormal: 0.25}
+  cardiac: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "10839-9", "10839-9", "33762-6", "6301-6"], follow: ["718-7", "2951-2", "2823-3", "2160-0", "10839-9"], interval: 1, abnormal: 0.35}
+  cardiac_light: {first: ["718-7", "2823-3", "2160-0", "6301-6"], follow: [], interval: 0, abnormal: 0.1}
+  sepsis: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "2524-7", "33959-8", "600-7", "600-7"], follow: ["718-7", "6690-2", "777-3", "2160-0", "1988-5", "2524-7"], interval: 1, abnormal: 0.55}
+  sepsis_light: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "33959-8", "600-7"], follow: ["718-7", "6690-2", "2160-0", "1988-5"], interval: 2, abnormal: 0.4}
+  diabetes: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "2345-7", "4548-4"], follow: ["2345-7", "2345-7", "2345-7", "2823-3"], interval: 1, abnormal: 0.45}
+  renal: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "2345-7"], follow: ["2951-2", "2823-3", "2160-0"], interval: 1, abnormal: 0.5}
+  gi_bleed: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "6301-6", "14979-9"], follow: ["718-7", "718-7"], interval: 1, abnormal: 0.45}
+  pancreas: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "3040-3", "1920-8", "1742-6", "1975-2"], follow: ["6690-2", "2160-0", "1988-5", "3040-3"], interval: 1, abnormal: 0.5}
+  liver: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1920-8", "1742-6", "1975-2", "1751-7", "6301-6"], follow: ["718-7", "2951-2", "2160-0", "1975-2", "6301-6"], interval: 2, abnormal: 0.5}
+  stroke: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "2345-7", "6301-6", "14979-9", "4548-4"], follow: ["718-7", "2951-2", "2160-0", "1988-5"], interval: 2, abnormal: 0.25}
+  neuro: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "2345-7"], follow: ["2951-2"], interval: 3, abnormal: 0.15}
+  geriatric: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "3016-3", "1751-7"], follow: ["718-7", "2951-2", "2823-3", "2160-0"], interval: 3, abnormal: 0.3}
+  preop: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "6301-6", "14979-9"], follow: ["718-7", "1988-5"], interval: 2, abnormal: 0.12}
+  obstetric: {first: ["718-7", "777-3"], follow: ["718-7"], interval: 2, abnormal: 0.1}
+  paed: {first: ["718-7", "6690-2", "777-3", "1988-5"], follow: ["1988-5"], interval: 2, abnormal: 0.3}
+  ed: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "1988-5", "2345-7"], follow: [], interval: 0, abnormal: 0.2}
+  outpatient: {first: ["718-7", "2951-2", "2823-3", "2160-0", "1988-5"], follow: [], interval: 0, abnormal: 0.12}
+
+# Drugs: fictional code, International Nonproprietary Name (INN), dose unit, a
+# synthetic cost per dose unit (EUR) and the usual route (HL7 table 0162: PO oral,
+# IV intravenous, SC subcutaneous, IH inhalation, OTH other).
+drugs:
+  D001: {inn: paracetamol, dose: 1 g, cost: 0.6, route: PO}
+  D002: {inn: ibuprofen, dose: 400 mg, cost: 0.1, route: PO}
+  D003: {inn: morphine, dose: 10 mg, cost: 1.2, route: IV}
+  D004: {inn: enoxaparin, dose: 40 mg, cost: 2.8, route: SC}
+  D005: {inn: pantoprazole, dose: 40 mg, cost: 0.4, route: IV}
+  D006: {inn: ondansetron, dose: 4 mg, cost: 0.9, route: IV}
+  D007: {inn: furosemide, dose: 40 mg, cost: 0.6, route: IV}
+  D008: {inn: ceftriaxone, dose: 2 g, cost: 4.2, route: IV}
+  D009: {inn: piperacillin and tazobactam, dose: 4.5 g, cost: 8.5, route: IV}
+  D010: {inn: meropenem, dose: 1 g, cost: 11.0, route: IV}
+  D011: {inn: amoxicillin and clavulanic acid, dose: 1.2 g, cost: 2.5, route: IV}
+  D012: {inn: cefazolin, dose: 2 g, cost: 2.8, route: IV}
+  D013: {inn: insulin, dose: 10 units, cost: 0.9, route: SC}
+  D014: {inn: bisoprolol, dose: 5 mg, cost: 0.08, route: PO}
+  D015: {inn: ramipril, dose: 5 mg, cost: 0.06, route: PO}
+  D016: {inn: atorvastatin, dose: 40 mg, cost: 0.1, route: PO}
+  D017: {inn: acetylsalicylic acid, dose: 100 mg, cost: 0.03, route: PO}
+  D018: {inn: ticagrelor, dose: 90 mg, cost: 1.6, route: PO}
+  D019: {inn: apixaban, dose: 5 mg, cost: 1.3, route: PO}
+  D020: {inn: amiodarone, dose: 200 mg, cost: 0.3, route: PO}
+  D021: {inn: salbutamol, dose: 2.5 mg nebule, cost: 0.35, route: IH}
+  D022: {inn: ipratropium bromide, dose: 0.5 mg nebule, cost: 0.4, route: IH}
+  D023: {inn: prednisolone, dose: 50 mg, cost: 0.25, route: PO}
+  D024: {inn: alteplase, dose: 50 mg vial, cost: 650.0, route: IV}
+  D025: {inn: levetiracetam, dose: 500 mg, cost: 0.7, route: PO}
+  D026: {inn: oxytocin, dose: 10 IU, cost: 1.2, route: IV}
+  D027: {inn: tranexamic acid, dose: 1 g, cost: 3.5, route: IV}
+  D028: {inn: propofol, dose: 200 mg, cost: 3.8, route: IV}
+  D029: {inn: sevoflurane, dose: 1 anaesthesia hour, cost: 12.0, route: IH}
+  D030: {inn: rocuronium bromide, dose: 50 mg, cost: 5.5, route: IV}
+  D031: {inn: fentanyl, dose: 0.1 mg, cost: 0.9, route: IV}
+  D032: {inn: norepinephrine, dose: 4 mg, cost: 7.5, route: IV}
+  D033: {inn: human albumin 20%, dose: 50 mL, cost: 42.0, route: IV}
+  D034: {inn: red blood cell concentrate, dose: 1 unit, cost: 110.0, route: IV}
+  D035: {inn: sodium chloride 0.9%, dose: 1000 mL, cost: 1.1, route: IV}
+  D036: {inn: balanced crystalloid solution, dose: 1000 mL, cost: 1.3, route: IV}
+  D037: {inn: antineoplastic regimen (session average), dose: 1 session, cost: 950.0, route: IV}
+  D038: {inn: haloperidol, dose: 5 mg, cost: 0.4, route: PO}
+  D039: {inn: terlipressin, dose: 1 mg, cost: 25.0, route: IV}
+  D040: {inn: vancomycin, dose: 1 g, cost: 6.0, route: IV}
+  D041: {inn: heparin, dose: 25000 IU, cost: 4.0, route: IV}
+  D042: {inn: levodopa and benserazide, dose: 100/25 mg, cost: 0.25, route: PO}
+  D043: {inn: lactulose, dose: 10 g, cost: 0.1, route: PO}
+  D044: {inn: thiamine, dose: 100 mg, cost: 0.3, route: IV}
+  D045: {inn: dexamethasone, dose: 8 mg, cost: 0.6, route: IV}
+  D046: {inn: ferric carboxymaltose, dose: 500 mg, cost: 120.0, route: IV}
+  D047: {inn: lidocaine 1%, dose: 10 mL, cost: 0.8, route: SC}
+  D048: {inn: midazolam, dose: 5 mg, cost: 0.7, route: IV}
+  D049: {inn: clopidogrel, dose: 75 mg, cost: 0.1, route: PO}
+  D050: {inn: ward-stock medicines (mixed), dose: 1 EUR, cost: 1.0, route: OTH}
+
+# Drug profiles: each entry {drug, prob, per_day, days} where days is 'stay' (every day
+# of the stay), an integer (first n days) or 'once' (one dose on day 1). per_day is the
+# number of dose units per day; `qty` overrides it for 'once'.
+drug_profiles:
+  basic_med:
+    - {drug: D001, prob: 0.7, per_day: 3, days: stay}
+    - {drug: D004, prob: 0.75, per_day: 1, days: stay}
+    - {drug: D005, prob: 0.5, per_day: 1, days: stay}
+    - {drug: D035, prob: 0.6, per_day: 1, days: 3}
+  analgesia:
+    - {drug: D001, prob: 0.9, per_day: 4, days: 4}
+    - {drug: D002, prob: 0.4, per_day: 3, days: 3}
+    - {drug: D003, prob: 0.45, per_day: 2, days: 2}
+    - {drug: D006, prob: 0.35, per_day: 1, days: 2}
+  surgical_prophylaxis:
+    - {drug: D012, prob: 0.95, per_day: 1, days: once}
+  cardiac_acs:
+    - {drug: D017, prob: 0.98, per_day: 1, days: stay}
+    - {drug: D018, prob: 0.85, per_day: 2, days: stay}
+    - {drug: D016, prob: 0.95, per_day: 1, days: stay}
+    - {drug: D014, prob: 0.85, per_day: 1, days: stay}
+    - {drug: D015, prob: 0.75, per_day: 1, days: stay}
+    - {drug: D041, prob: 0.6, per_day: 1, days: 2}
+  heart_failure:
+    - {drug: D007, prob: 0.95, per_day: 2, days: stay}
+    - {drug: D014, prob: 0.8, per_day: 1, days: stay}
+    - {drug: D015, prob: 0.7, per_day: 1, days: stay}
+  afib:
+    - {drug: D019, prob: 0.85, per_day: 2, days: stay}
+    - {drug: D020, prob: 0.3, per_day: 2, days: stay}
+    - {drug: D014, prob: 0.7, per_day: 1, days: stay}
+  pneumonia:
+    - {drug: D011, prob: 0.6, per_day: 3, days: stay}
+    - {drug: D008, prob: 0.35, per_day: 1, days: stay}
+    - {drug: D021, prob: 0.25, per_day: 3, days: 4}
+  copd:
+    - {drug: D021, prob: 0.95, per_day: 4, days: stay}
+    - {drug: D022, prob: 0.85, per_day: 4, days: stay}
+    - {drug: D023, prob: 0.9, per_day: 1, days: 5}
+    - {drug: D011, prob: 0.5, per_day: 3, days: 6}
+  sepsis:
+    - {drug: D009, prob: 0.6, per_day: 3, days: stay}
+    - {drug: D010, prob: 0.25, per_day: 3, days: stay}
+    - {drug: D040, prob: 0.2, per_day: 2, days: 7}
+    - {drug: D036, prob: 0.95, per_day: 3, days: 3}
+    - {drug: D032, prob: 0.25, per_day: 2, days: 3}
+    - {drug: D033, prob: 0.15, per_day: 2, days: 3}
+  sepsis_light:
+    - {drug: D009, prob: 0.5, per_day: 3, days: 7}
+    - {drug: D008, prob: 0.5, per_day: 1, days: 7}
+  uti:
+    - {drug: D008, prob: 0.8, per_day: 1, days: stay}
+  diabetes:
+    - {drug: D013, prob: 0.95, per_day: 4, days: stay}
+    - {drug: D036, prob: 0.6, per_day: 2, days: 2}
+  gi_bleed:
+    - {drug: D005, prob: 0.95, per_day: 2, days: stay}
+    - {drug: D034, prob: 0.4, per_day: 2, days: 1}
+    - {drug: D039, prob: 0.1, per_day: 4, days: 3}
+  liver:
+    - {drug: D043, prob: 0.8, per_day: 3, days: stay}
+    - {drug: D044, prob: 0.8, per_day: 1, days: stay}
+    - {drug: D033, prob: 0.3, per_day: 2, days: 3}
+    - {drug: D039, prob: 0.15, per_day: 4, days: 3}
+  stroke:
+    - {drug: D017, prob: 0.85, per_day: 1, days: stay}
+    - {drug: D016, prob: 0.9, per_day: 1, days: stay}
+  stroke_secondary:
+    - {drug: D017, prob: 0.6, per_day: 1, days: stay}
+    - {drug: D049, prob: 0.4, per_day: 1, days: stay}
+    - {drug: D016, prob: 0.85, per_day: 1, days: stay}
+  seizure:
+    - {drug: D025, prob: 0.9, per_day: 2, days: stay}
+  delirium:
+    - {drug: D038, prob: 0.45, per_day: 1, days: 5}
+  parkinson:
+    - {drug: D042, prob: 0.95, per_day: 4, days: stay}
+  ortho:
+    - {drug: D027, prob: 0.8, per_day: 1, days: once}
+  obstetric:
+    - {drug: D026, prob: 0.9, per_day: 1, days: once}
+    - {drug: D001, prob: 0.6, per_day: 3, days: 2}
+    - {drug: D046, prob: 0.12, per_day: 1, days: once}
+  paed_basic:
+    - {drug: D001, prob: 0.8, per_day: 2, days: stay}
+    - {drug: D035, prob: 0.5, per_day: 1, days: 2}
+  paed_resp:
+    - {drug: D021, prob: 0.7, per_day: 4, days: stay}
+    - {drug: D023, prob: 0.3, per_day: 1, days: 3}
+  sedation:
+    - {drug: D048, prob: 0.8, per_day: 1, days: once}
+    - {drug: D028, prob: 0.5, per_day: 1, days: once}
+  local_anaesthesia:
+    - {drug: D047, prob: 1.0, per_day: 1, days: once}
+  oncology_day:
+    - {drug: D037, prob: 1.0, per_day: 1, days: once}
+    - {drug: D006, prob: 0.95, per_day: 1, days: once}
+    - {drug: D045, prob: 0.9, per_day: 1, days: once}
+  cardiac_daycase:
+    - {drug: D041, prob: 1.0, per_day: 1, days: once}
+    - {drug: D047, prob: 1.0, per_day: 1, days: once}
+
+# Anaesthesia drugs added to every procedure with an `anaesthesia` type.
+anaesthesia_drugs:
+  general:
+    - {drug: D028, qty: 1}
+    - {drug: D030, qty: 1}
+    - {drug: D031, qty: 2}
+    - {drug: D029, qty_per_hour: 1}
+  spinal:
+    - {drug: D047, qty: 1}
+    - {drug: D048, qty: 1}
+  local:
+    - {drug: D047, qty: 1}
+
+# Materials. `category`: ward_stock (booked to the ward's cost centre, consumption
+# rates per patient day below), procedure_set (booked to the service cost centre),
+# implant (booked to the patient), consumable (booked to a service cost centre).
+# Unit prices are synthetic (EUR).
+materials:
+  M1001: {label: Examination gloves (box of 100), category: ward_stock, price: 4.5}
+  M1002: {label: Syringes and needles (set), category: ward_stock, price: 0.25}
+  M1003: {label: Infusion set, category: ward_stock, price: 1.1}
+  M1004: {label: Peripheral intravenous cannula, category: ward_stock, price: 0.9}
+  M1005: {label: Wound dressings (pack), category: ward_stock, price: 3.2}
+  M1006: {label: Urinary catheter set, category: ward_stock, price: 4.8}
+  M1007: {label: Incontinence products (pack), category: ward_stock, price: 3.5}
+  M1008: {label: Hand and surface disinfectant (1 L), category: ward_stock, price: 4.2}
+  M1009: {label: Blood collection tubes (set), category: ward_stock, price: 0.6}
+  M1010: {label: Bed linen and single-use pads, category: ward_stock, price: 2.5}
+  M1011: {label: Oxygen and respiratory consumables, category: ward_stock, price: 3.5}
+  M1012: {label: Mixed ward consumables, category: ward_stock, price: 12.0}
+  M1013: {label: Monitoring consumables (ICU set), category: ward_stock, price: 18.0}
+  M1014: {label: Ventilator circuit set, category: ward_stock, price: 35.0}
+  M2101: {label: "PCI consumable set (guide catheter, wires, balloons)", category: procedure_set, price: 520.0}
+  M2102: {label: Diagnostic catheter set, category: procedure_set, price: 180.0}
+  M2103: {label: Ablation catheter set, category: procedure_set, price: 2400.0}
+  M2201: {label: Upper endoscopy consumables, category: procedure_set, price: 45.0}
+  M2202: {label: Colonoscopy and polypectomy consumables, category: procedure_set, price: 95.0}
+  M2203: {label: ERCP set with biliary stent, category: procedure_set, price: 480.0}
+  M2301: {label: Laparoscopic appendectomy set, category: procedure_set, price: 380.0}
+  M2302: {label: Laparoscopic cholecystectomy set, category: procedure_set, price: 450.0}
+  M2303: {label: Hernia repair set with mesh, category: procedure_set, price: 240.0}
+  M2304: {label: Colorectal resection set with staplers, category: procedure_set, price: 950.0}
+  M2305: {label: Laparotomy set, category: procedure_set, price: 320.0}
+  M2306: {label: Debridement set, category: procedure_set, price: 110.0}
+  M2307: {label: Thyroid surgery set, category: procedure_set, price: 310.0}
+  M2401: {label: Trauma surgery set, category: procedure_set, price: 260.0}
+  M2402: {label: Arthroplasty surgery set, category: procedure_set, price: 290.0}
+  M2403: {label: Fracture fixation set, category: procedure_set, price: 210.0}
+  M2404: {label: Spine surgery set, category: procedure_set, price: 380.0}
+  M2405: {label: Arthroscopy set, category: procedure_set, price: 280.0}
+  M2406: {label: Hand surgery set, category: procedure_set, price: 60.0}
+  M2501: {label: "Ureteroscopy set (laser fibre, basket, stent)", category: procedure_set, price: 460.0}
+  M2502: {label: Transurethral resection set, category: procedure_set, price: 260.0}
+  M2503: {label: Prostatectomy set, category: procedure_set, price: 620.0}
+  M2504: {label: Cystoscopy consumables, category: procedure_set, price: 35.0}
+  M2601: {label: Delivery set, category: procedure_set, price: 85.0}
+  M2602: {label: Caesarean section set, category: procedure_set, price: 190.0}
+  M2603: {label: Laparoscopic hysterectomy set, category: procedure_set, price: 420.0}
+  M2604: {label: Breast surgery set, category: procedure_set, price: 260.0}
+  M2605: {label: Curettage set, category: procedure_set, price: 60.0}
+  M2701: {label: Contrast medium (per exam), category: consumable, price: 24.0}
+  M2702: {label: Imaging consumables (per exam), category: consumable, price: 3.0}
+  M3101: {label: Drug-eluting coronary stent, category: implant, price: 330.0}
+  M3201: {label: Femoral nail or hemiarthroplasty implant, category: implant, price: 950.0}
+  M3202: {label: Total hip prosthesis, category: implant, price: 1850.0}
+  M3203: {label: Total knee prosthesis, category: implant, price: 2250.0}
+  M3204: {label: Forearm plate and screws, category: implant, price: 540.0}
+  M3205: {label: Ankle plate and screws, category: implant, price: 620.0}
+
+# Ward-stock consumption per occupied bed day, by bed class (units of each item).
+ward_stock_rates:
+  medical:    {M1001: 0.09, M1002: 6.0, M1003: 0.8, M1004: 0.30, M1005: 0.5, M1006: 0.08, M1007: 0.6, M1008: 0.25, M1009: 1.2, M1010: 1.0, M1011: 0.4, M1012: 1.0}
+  surgical:   {M1001: 0.10, M1002: 6.5, M1003: 0.9, M1004: 0.35, M1005: 1.6, M1006: 0.10, M1007: 0.4, M1008: 0.28, M1009: 1.0, M1010: 1.1, M1011: 0.3, M1012: 1.2}
+  maternity:  {M1001: 0.07, M1002: 3.0, M1003: 0.4, M1004: 0.20, M1005: 0.8, M1006: 0.05, M1007: 0.8, M1008: 0.22, M1009: 0.5, M1010: 1.3, M1011: 0.05, M1012: 0.8}
+  paediatric: {M1001: 0.08, M1002: 3.5, M1003: 0.6, M1004: 0.25, M1005: 0.3, M1006: 0.01, M1007: 0.9, M1008: 0.25, M1009: 0.6, M1010: 1.2, M1011: 0.3, M1012: 0.8}
+  icu:        {M1001: 0.25, M1002: 18.0, M1003: 3.0, M1004: 0.8, M1005: 1.5, M1006: 0.35, M1007: 1.0, M1008: 0.6, M1009: 3.0, M1010: 1.5, M1011: 2.5, M1012: 2.5, M1013: 1.0, M1014: 0.3}
+
+# Consumables used outside wards, per visit or case (units of each item).
+service_stock_rates:
+  ED:  {M1001: 0.05, M1002: 3.0, M1003: 0.3, M1004: 0.45, M1005: 0.35, M1008: 0.08, M1009: 0.8, M1010: 1.0, M1012: 0.8}
+  DCU: {M1001: 0.04, M1002: 2.5, M1003: 0.6, M1004: 0.9, M1005: 0.4, M1008: 0.06, M1009: 0.5, M1010: 1.0, M1012: 0.7}
+  OPC: {M1001: 0.01, M1002: 0.5, M1005: 0.05, M1008: 0.02, M1009: 0.3, M1012: 0.15}
+
+# Ward-stock medicines: most drug spend reaches wards as stock issued by the pharmacy,
+# not as patient-specific doses. Issued as value (drug D050, 1 unit = 1 EUR) per
+# occupied bed-day by bed class, and per visit or case in the ED and the day care unit.
+ward_stock_drugs:
+  per_bed_day: {medical: 16.0, surgical: 14.0, maternity: 6.0, paediatric: 9.0, icu: 140.0}
+  per_visit: {ED: 4.0, DCU: 6.0}

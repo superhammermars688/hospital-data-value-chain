@@ -1,0 +1,137 @@
+# Synthetic General Hospital (SGH): structure, resources and staffing.
+# Everything in this file is fictional. Sizes are chosen to resemble a mid-sized
+# European general hospital; they are not taken from any real hospital.
+# Sources and assumption tags for every number: docs/calibration_register.md.
+
+hospital:
+  name: Synthetic General Hospital
+  short_name: SGH
+  country: Fictional EU member state
+  timezone: Europe/Brussels        # Central European Time; any CET zone would do
+  currency: EUR
+
+# Clinical departments (medical specialties). Names are generic categories.
+departments:
+  - {code: INT, name: Internal Medicine}
+  - {code: CAR, name: Cardiology}
+  - {code: GAS, name: Gastroenterology}
+  - {code: NEU, name: Neurology}
+  - {code: GER, name: Geriatrics}
+  - {code: SUR, name: General and Visceral Surgery}
+  - {code: ORT, name: Orthopaedics and Trauma Surgery}
+  - {code: URO, name: Urology}
+  - {code: OBG, name: Obstetrics and Gynaecology}
+  - {code: PAE, name: Paediatrics}
+
+# Cost centres. `code` is the clinical-system code (used by PAS, nursing, etc.);
+# `finance_code` is the numeric code the ERP and HR systems use (a real-world mismatch
+# that the data platform must map). `inek_group` follows the cost-centre groups of the
+# InEK calculation handbook v4.0 (2016, Anlage 6): 01 normal ward (including partial
+# stays, KSt. 967/968), 02 intensive care, 04 operating theatre, 05 anaesthesia,
+# 06 delivery suite, 07 cardiac diagnostics, 08 endoscopy, 09 radiology, 10 laboratory,
+# 12 therapeutic procedures (physiotherapy), 13 patient admission (emergency
+# department). Infrastructure cost centres and the outpatient clinics (outside the DRG
+# scope) carry `inek_group: null`; costing (L5) allocates them (D-036).
+# `area_m2` is the floor area used for energy, cleaning and building depreciation.
+cost_centres:
+  # Wards (bed-holding). 334 ward beds in total.
+  - {code: W1A, finance_code: "4011", name: "Ward 1A (Internal Medicine)", kind: ward, department: INT, beds: 34, bed_class: medical, inek_group: "01", area_m2: 1450}
+  - {code: W1B, finance_code: "4012", name: "Ward 1B (Internal Medicine)", kind: ward, department: INT, beds: 34, bed_class: medical, inek_group: "01", area_m2: 1450}
+  - {code: W2A, finance_code: "4021", name: "Ward 2A (Cardiology)", kind: ward, department: CAR, beds: 32, bed_class: medical, inek_group: "01", area_m2: 1400}
+  - {code: W2B, finance_code: "4022", name: "Ward 2B (Gastroenterology)", kind: ward, department: GAS, beds: 26, bed_class: medical, inek_group: "01", area_m2: 1150}
+  - {code: W3A, finance_code: "4031", name: "Ward 3A (Neurology and Stroke Unit)", kind: ward, department: NEU, beds: 30, bed_class: medical, inek_group: "01", area_m2: 1350}
+  - {code: W3B, finance_code: "4032", name: "Ward 3B (Geriatrics)", kind: ward, department: GER, beds: 28, bed_class: medical, inek_group: "01", area_m2: 1250}
+  - {code: W4A, finance_code: "4041", name: "Ward 4A (General Surgery)", kind: ward, department: SUR, beds: 36, bed_class: surgical, inek_group: "01", area_m2: 1500}
+  - {code: W4B, finance_code: "4042", name: "Ward 4B (Orthopaedics and Trauma)", kind: ward, department: ORT, beds: 38, bed_class: surgical, inek_group: "01", area_m2: 1600}
+  - {code: W5A, finance_code: "4051", name: "Ward 5A (Urology)", kind: ward, department: URO, beds: 22, bed_class: surgical, inek_group: "01", area_m2: 950}
+  - {code: W5B, finance_code: "4052", name: "Ward 5B (Maternity and Gynaecology)", kind: ward, department: OBG, beds: 30, bed_class: maternity, inek_group: "01", area_m2: 1300}
+  - {code: W6A, finance_code: "4061", name: "Ward 6A (Paediatrics)", kind: ward, department: PAE, beds: 24, bed_class: paediatric, inek_group: "01", area_m2: 1100}
+  # Intensive care: 16 beds.
+  - {code: ICU1, finance_code: "4090", name: "Interdisciplinary Intensive Care Unit", kind: icu, beds: 16, inek_group: "02", area_m2: 1200}
+  # Medical services.
+  - {code: ED, finance_code: "3090", name: "Emergency Department", kind: service, inek_group: "13", area_m2: 1300}
+  - {code: OR, finance_code: "3010", name: "Operating Theatres", kind: service, inek_group: "04", area_m2: 2200}
+  - {code: ANA, finance_code: "3020", name: "Anaesthesia", kind: service, inek_group: "05", area_m2: 300}
+  - {code: DEL, finance_code: "3030", name: "Delivery Suite", kind: service, inek_group: "06", area_m2: 600}
+  - {code: CATH, finance_code: "3040", name: "Cardiac Catheter Laboratory", kind: service, inek_group: "07", area_m2: 350}
+  - {code: ENDO, finance_code: "3050", name: "Endoscopy", kind: service, inek_group: "08", area_m2: 450}
+  - {code: RAD, finance_code: "3060", name: "Radiology", kind: service, inek_group: "09", area_m2: 1400}
+  - {code: LAB, finance_code: "3070", name: "Laboratory", kind: service, inek_group: "10", area_m2: 800}
+  - {code: PHY, finance_code: "3080", name: "Physiotherapy", kind: service, inek_group: "12", area_m2: 500}
+  - {code: DCU, finance_code: "3100", name: "Day Care Unit", kind: service, inek_group: "01", area_m2: 700}
+  - {code: OPC, finance_code: "3110", name: "Outpatient Clinics", kind: outpatient, inek_group: null, area_m2: 2600}
+  # Medical infrastructure.
+  - {code: PHA, finance_code: "2030", name: "Pharmacy", kind: med_infra, inek_group: null, area_m2: 500}
+  - {code: CSSD, finance_code: "2010", name: "Sterile Supply", kind: med_infra, inek_group: null, area_m2: 450}
+  - {code: MRC, finance_code: "2020", name: "Medical Records and Clinical Coding", kind: med_infra, inek_group: null, area_m2: 400}
+  # Non-medical infrastructure.
+  - {code: ADM, finance_code: "1010", name: "Administration and Finance", kind: nonmed_infra, inek_group: null, area_m2: 1800}
+  - {code: ITD, finance_code: "1020", name: "Information Technology", kind: nonmed_infra, inek_group: null, area_m2: 600}
+  - {code: FAC, finance_code: "1030", name: "Facilities and Energy", kind: nonmed_infra, inek_group: null, area_m2: 3500}
+  - {code: CAT, finance_code: "1040", name: "Catering", kind: nonmed_infra, inek_group: null, area_m2: 900}
+  - {code: CLN, finance_code: "1050", name: "Cleaning and Laundry", kind: nonmed_infra, inek_group: null, area_m2: 600}
+  - {code: HRD, finance_code: "1060", name: "Human Resources", kind: nonmed_infra, inek_group: null, area_m2: 350}
+
+# Scarce resources modelled in the discrete-event simulation.
+resources:
+  ed_cubicles: 22
+  or_rooms: 7                        # 6 for elective sessions + 1 kept open 24 h for emergencies
+  or_emergency_rooms_24h: 1          # rooms kept open outside elective sessions
+  or_session: {start: "08:00", end: "16:30"}
+  cath_labs: 1
+  endoscopy_rooms: 2
+  delivery_rooms: 4
+  day_care_places: 20
+  imaging: {CT: 2, MR: 1, DX: 3, US: 4}
+  outpatient_session: {start: "08:30", end: "16:30"}
+
+# Staffing in full-time equivalents (FTE) per cost centre and staff group.
+# Staff groups follow the usual hospital split: physicians, nursing, functional and
+# medical-technical service, administration, and service staff.
+staffing:
+  W1A: {nursing: 36, physician: 0}
+  W1B: {nursing: 36, physician: 0}
+  W2A: {nursing: 34, physician: 0}
+  W2B: {nursing: 27, physician: 0}
+  W3A: {nursing: 35, physician: 0}
+  W3B: {nursing: 30, physician: 0}
+  W4A: {nursing: 37, physician: 0}
+  W4B: {nursing: 39, physician: 0}
+  W5A: {nursing: 22, physician: 0}
+  W5B: {nursing: 30, physician: 0}
+  W6A: {nursing: 27, physician: 0}
+  ICU1: {nursing: 52, physician: 10}
+  ED: {nursing: 34, physician: 14, admin: 6}
+  OR: {functional: 34}
+  ANA: {physician: 24, functional: 20}
+  DEL: {functional: 16, physician: 0}
+  CATH: {functional: 6}
+  ENDO: {functional: 9}
+  RAD: {physician: 10, functional: 22, admin: 3}
+  LAB: {physician: 3, functional: 26}
+  PHY: {functional: 14}
+  DCU: {nursing: 11}
+  OPC: {nursing: 18, admin: 14}
+  PHA: {functional: 10}
+  CSSD: {service: 16}
+  MRC: {admin: 18}
+  ADM: {admin: 64}
+  ITD: {admin: 20}
+  FAC: {service: 30}
+  CAT: {service: 34}
+  CLN: {service: 48}
+  HRD: {admin: 15}
+
+# Physicians of clinical departments work across wards, outpatient clinics and
+# procedures; their time is split by department, not by ward (FTE).
+department_physicians:
+  INT: 30
+  CAR: 16
+  GAS: 10
+  NEU: 14
+  GER: 7
+  SUR: 16
+  ORT: 18
+  URO: 9
+  OBG: 14
+  PAE: 11

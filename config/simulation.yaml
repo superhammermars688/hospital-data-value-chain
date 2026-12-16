@@ -1,0 +1,144 @@
+# Simulation settings: time window, scales, arrival patterns, process times,
+# planted truths and data defects. All values are assumptions unless the calibration
+# register says otherwise (docs/calibration_register.md).
+
+seed: 2025
+
+# The analysis year is 2025. The simulation starts earlier (warm-up) so that wards
+# are already occupied on 1 January, and source-system extracts are taken
+# `extract_lag_days` after the end of the window (patients still in hospital then
+# have no discharge yet, as in a real extract).
+scales:
+  demo:
+    start: "2024-12-01"
+    analysis_start: "2025-01-01"
+    analysis_end: "2025-02-01"     # exclusive
+  full:
+    start: "2024-11-01"
+    analysis_start: "2025-01-01"
+    analysis_end: "2026-01-01"     # exclusive
+extract_lag_days: 14
+
+# Arrival patterns. Profiles are relative and are normalised to a mean of 1.
+arrivals:
+  ed_hour_profile: [0.45, 0.38, 0.32, 0.28, 0.26, 0.28, 0.40, 0.65, 0.95, 1.20, 1.35, 1.40,
+                    1.38, 1.35, 1.32, 1.30, 1.30, 1.32, 1.30, 1.25, 1.10, 0.95, 0.78, 0.60]
+  ed_weekday_profile: [1.12, 1.02, 0.98, 0.97, 1.00, 0.95, 0.96]   # Monday ... Sunday
+  labour_hour_profile: [1.05, 1.10, 1.15, 1.15, 1.10, 1.05, 1.00, 0.95, 0.95, 0.95, 0.95, 0.95,
+                        0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 1.00, 1.00, 1.00, 1.05]
+  season_peak_day_of_year: 15      # winter peak in mid-January
+  emergency_trend_per_year: 0.02   # +2% per year, centred on the middle of the analysis year
+  ed_only_visits_per_year: 29000   # ED visits that end with discharge home
+  outpatient_working_days_only: true
+
+ed:
+  triage_levels: [1, 2, 3, 4, 5]
+  triage_shares: [0.01, 0.10, 0.38, 0.39, 0.12]
+  triage_minutes: 6                       # median time from arrival to triage
+  admitted_treatment_minutes: 170         # median ED treatment before the admission decision
+  boarding_overflow_after_minutes: 240    # wait for a home-ward bed before an outlier bed is used
+  left_without_being_seen: 0.015
+
+times:
+  lab_turnaround_minutes: {routine: 55, urgent: 35}
+  imaging_report_minutes: {ed: 40, inpatient: 120, outpatient: 1440}
+  anaesthesia_induction_minutes: 15
+  anaesthesia_emergence_minutes: 10
+  recovery_minutes: 60
+  emergency_surgery_delay_hours: {lap_appendectomy: 5, hip_fracture_surgery: 20, laparotomy: 4, caesarean_section: 0.5, default: 10}
+  elective_admission_hour: [7, 9]         # elective inpatients arrive between 07:00 and 09:00
+  daycase_arrival_hour: [7, 12]
+  discharge_hour_weights: {9: 0.03, 10: 0.09, 11: 0.15, 12: 0.17, 13: 0.15, 14: 0.13, 15: 0.11, 16: 0.08, 17: 0.05, 18: 0.03, 19: 0.01}
+  readmission_mean_days: 10
+  # Office hours for signing work. ED images are reported at any hour (night
+  # teleradiology); other reports and discharge letters wait for the next opening.
+  report_signing_hours: {inpatient: [7, 22], outpatient: [8, 18]}   # outpatient: working days only
+  letter_signing_hours: [8, 18]                                      # working days only
+  coding_lag_days: [2, 20]
+  outpatient_no_show: 0.06
+  preop_visit_days_before: [3, 21]
+
+# Nursing care minutes per patient day by care level (1 = low ... 4 = very high).
+nursing_minutes_per_day: {1: 95, 2: 155, 3: 225, 4: 330}
+
+population:
+  regions: {R01: 0.14, R02: 0.12, R03: 0.11, R04: 0.10, R05: 0.09, R06: 0.08, R07: 0.08,
+            R08: 0.07, R09: 0.06, R10: 0.05, R11: 0.04, R12: 0.03, R13: 0.02, R14: 0.01}
+  insurers: {INS-A: 0.45, INS-B: 0.30, INS-C: 0.15, INS-D: 0.10}
+  outpatient_visits_per_patient: 2.4
+  outpatient_inpatient_overlap: 0.25     # share of outpatient visits by people who also have a stay
+
+# Planted truths: known effects that later layers must find (plan section 6.1).
+planted:
+  # Some outpatient clinics send a text message before the appointment (time and place
+  # only, to patients who agreed to it). The multiplier acts on the probability of a missed
+  # appointment, averaged over all appointments of these clinics, with or without a
+  # message: 6.0% becomes 4.5%. Trials found more: attendance 68% without and 79% with a
+  # message, about a third fewer missed (Gurol-Urganci et al., 2013), on evidence of low to
+  # moderate quality, so the model plants a smaller effect (assumption).
+  appointment_reminders:
+    start: "2025-07-01"
+    clinics: [CAR, GAS, PAE, URO]
+    multiplier: 0.75          # true effect: 0.06 x (0.75 - 1) = -1.5 percentage points
+    lead_time_effect: none    # the time between booking and appointment does not change
+
+# Data defects planted in the source systems (layer L2). Rates are per record of the
+# named table. Every planted defect is logged in truth/defects.parquet.
+defects:
+  pas_duplicate_patient: 0.012        # a returning patient is registered again under a new number
+  pas_missing_discharge_time: 0.003
+  pas_late_discharge_entry: 0.02      # discharge entered 1-72 hours late
+  lis_unlinked_patient: 0.03          # lab request registered without the PAS patient number
+  lis_unit_error: 0.004               # glucose reported in mg/dL but labelled mmol/L
+  lis_duplicate_result: 0.002
+  epr_missing_principal_dx: 0.01
+  theatre_missing_incision: 0.01
+  pharmacy_retired_ward_code: 0.005
+  hr_wrong_cost_centre: 0.01
+
+# Working calendar. The fictional state observes the public holidays that several EU
+# member states share. Elective activity is reduced in the summer holidays and around
+# Christmas (factors are relative and re-normalised to keep the annual volume).
+calendar:
+  public_holidays: ["2024-12-25", "2024-12-26", "2025-01-01", "2025-04-18", "2025-04-21",
+                    "2025-05-01", "2025-05-29", "2025-06-09", "2025-12-25", "2025-12-26"]
+  elective_factors:
+    - {from: "07-14", to: "08-22", factor: 0.75}    # summer holidays
+    - {from: "12-22", to: "12-31", factor: 0.45}    # Christmas week
+    - {from: "01-01", to: "01-03", factor: 0.45}
+
+# Additional process rules (assumptions; see docs/methods/L1_simulation.md).
+process:
+  ed_only_season_amplitude: 0.08
+  admitted_triage_shares: [0.04, 0.30, 0.50, 0.15, 0.01]   # triage levels of patients who are admitted
+  icu_patience_minutes: 120          # wait for an ICU bed before the patient goes to a ward instead
+  elective_bed_patience_minutes: 240 # wait for a bed before an elective admission is cancelled
+  elective_reschedule_days: 7
+  elective_max_cancellations: 2
+  or_latest_elective_start: "15:30"  # an elective case not started by then moves to the next working day
+  daycase_conversion_after: "17:30"  # day cases still in hospital then stay overnight on a ward
+  transfer_patience_minutes: 1440
+  # Planned procedures that need a theatre, the endoscopy unit or the catheter laboratory
+  # are booked from a waiting list into session capacity (rooms x session minutes x fill).
+  # Referrals arrive evenly; capacity drops in the holiday periods (calendar factors), so
+  # waiting times rise in summer and around Christmas and fall afterwards.
+  booking:
+    fill: {OR: 0.88, ENDO: 0.80, CATH: 0.70}
+    min_wait_days: {elective: 14, daycase: 7}
+    extra_minutes: {anaesthesia: 25, CATH: 11, ENDO: 11}   # in-room time around the procedure itself
+  readmission: {procedure_factor: 0.2, los_factor: 0.8, emergency: true}
+  outpatient_follow_up_prob: 0.35    # discharged inpatients seen once in clinic 3-8 weeks later
+  preop_visit_prob: 0.85             # elective surgical patients seen in clinic before admission
+  daycase_recovery_minutes: {median: 120, sigma: 0.35}
+  labour_minutes: {median: 420, sigma: 0.45}
+  emergency_caesarean_after_labour_minutes: {median: 300, sigma: 0.5}
+
+# Patient risk: secondary diagnoses raise length of stay, ICU use, mortality and
+# readmission. Effects are exponential in the summed CC level r of the secondary
+# diagnoses and are normalised per case-mix group, so each group keeps its configured
+# mean (Iezzoni, 2013, on risk adjustment).
+risk:
+  los_per_cc: 0.07
+  icu_per_cc: 0.15
+  mortality_per_cc: 0.25
+  readmission_per_cc: 0.10

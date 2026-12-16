@@ -1,0 +1,75 @@
+# Columns and tests of the finance models. The descriptions are the data dictionary of the
+# BI export (hdvc export-bi writes them next to the data).
+version: 2
+models:
+- name: fin_cost_centre_month
+  description: 'Finance view: ledger actuals per cost centre, account and month.'
+  columns:
+  - name: month
+    description: First day of the month (local).
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+  - name: cost_centre_name
+    description: Name of the cost centre.
+  - name: cost_centre_group
+    description: 'InEK cost-centre group of a direct cost centre (calculation handbook v4.0, Anlage 6): 01 normal ward including day care, 02 intensive care, 04 theatre, 05 anaesthesia, 06 delivery suite, 07 cardiac diagnostics, 08 endoscopy, 09 radiology, 10 laboratory, 12 therapeutic procedures, 13 patient admission (emergency). Empty for infrastructure cost centres and the outpatient clinics.'
+  - name: account
+    description: General-ledger account.
+  - name: account_label
+    description: Name of the account.
+  - name: account_type
+    description: Account type (personnel, material, energy, depreciation, services, revenue, ...).
+  - name: amount
+    description: Sum of ledger amounts (euro).
+- name: fin_encounter
+  description: Finance view of encounters without diagnoses or age (role-based minimisation).
+  columns:
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - unique
+    - not_null
+  - name: encounter_class
+    description: inpatient, day case, emergency (ED visit) or outpatient.
+  - name: admission_type
+    description: 'Admission type code (HL7 PV1-4): E emergency, C elective, L labour and delivery, R routine.'
+  - name: department
+    description: Clinical department code (fictional hospital).
+  - name: admit_date
+    description: Local admission (or visit) date.
+  - name: discharge_date
+    description: Local discharge date; empty while still in hospital.
+  - name: los_days
+    description: Length of stay in midnights (discharge date - admission date).
+  - name: drg
+    description: Diagnosis-related group of the synthetic grouper (SynDRG).
+  - name: drg_relative_weight
+    description: Cost weight of the coded DRG; its mean over cases is the case-mix index.
+  - name: mdc
+    description: Major diagnostic category (number).
+  - name: is_coded
+    description: The case has been coded and grouped.
+  - name: lab_tests
+    description: Laboratory results of the encounter.
+  - name: imaging_exams
+    description: Imaging examinations performed and reported.
+  - name: or_cases
+    description: Theatre cases.
+  - name: or_room_minutes
+    description: Minutes in the theatre room.
+  - name: nursing_minutes
+    description: Documented nursing care minutes.
+  - name: drug_cost_eur
+    description: Cost of patient-specific drug dispenses (euro).
+  - name: material_cost_eur
+    description: Value of patient-related material issues (euro).
+  - name: implant_cost_eur
+    description: Cost of implants (euro).
+  - name: claim_amount
+    description: Amount of the latest claim to the insurer (euro).
+  - name: claim_status
+    description: 'Status of the latest claim: paid, refused, open.'
+  - name: paid_amount
+    description: Amount paid by the insurer (euro).
+  - name: discharged_in_analysis_period
+    description: Discharged inside the analysis period; the usual filter for indicators.

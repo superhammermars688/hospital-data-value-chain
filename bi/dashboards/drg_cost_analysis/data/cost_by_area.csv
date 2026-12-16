@@ -1,0 +1,56 @@
+Rank,Disease,Area order,Area,Cases,Cost per case,Share of case
+1,Pneumonia,1,Ward,1046,3914.89,0.702277
+1,Pneumonia,3,Intensive care,1046,1077.55,0.193297
+1,Pneumonia,6,Diagnostics and therapy,1046,333.1,0.059753
+1,Pneumonia,7,Emergency department,1046,249.03,0.044673
+2,Stroke,1,Ward,612,6744.43,0.802613
+2,Stroke,3,Intensive care,612,743.26,0.088451
+2,Stroke,6,Diagnostics and therapy,612,684.39,0.081445
+2,Stroke,7,Emergency department,612,231.01,0.027492
+3,Heart failure,1,Ward,796,4522.46,0.752774
+3,Heart failure,3,Intensive care,796,536.52,0.089305
+3,Heart failure,6,Diagnostics and therapy,796,718.76,0.119639
+3,Heart failure,7,Emergency department,796,229.99,0.038282
+4,Planned knee replacement,1,Ward,483,3074.77,0.349034
+4,Planned knee replacement,2,Theatre and anaesthesia,483,5455.5,0.619283
+4,Planned knee replacement,6,Diagnostics and therapy,483,224.89,0.025529
+5,Normal birth,1,Ward,1236,1647.08,0.490135
+5,Normal birth,5,Delivery suite,1236,1591.59,0.473624
+5,Normal birth,6,Diagnostics and therapy,1236,121.79,0.036241
+6,Hip fracture surgery,1,Ward,290,8275.49,0.635784
+6,Hip fracture surgery,2,Theatre and anaesthesia,290,3604.77,0.276945
+6,Hip fracture surgery,3,Intensive care,290,494.15,0.037964
+6,Hip fracture surgery,6,Diagnostics and therapy,290,422.25,0.03244
+6,Hip fracture surgery,7,Emergency department,290,219.54,0.016867
+7,Planned hip replacement,1,Ward,449,3004.13,0.370177
+7,Planned hip replacement,2,Theatre and anaesthesia,449,4820.36,0.593977
+7,Planned hip replacement,6,Diagnostics and therapy,449,221.61,0.027307
+8,Sepsis,1,Ward,336,4816.58,0.44949
+8,Sepsis,3,Intensive care,336,4961.61,0.463024
+8,Sepsis,6,Diagnostics and therapy,336,738.13,0.068883
+8,Sepsis,7,Emergency department,336,199.34,0.018603
+9,COPD flare-up,1,Ward,593,4277.19,0.750195
+9,COPD flare-up,3,Intensive care,593,843.58,0.147959
+9,COPD flare-up,6,Diagnostics and therapy,593,330.51,0.05797
+9,COPD flare-up,7,Emergency department,593,250.16,0.043876
+10,"Heart attack, catheter treatment",1,Ward,431,2440.21,0.316609
+10,"Heart attack, catheter treatment",3,Intensive care,431,1909.64,0.24777
+10,"Heart attack, catheter treatment",4,Heart catheter lab,431,2598.77,0.337182
+10,"Heart attack, catheter treatment",6,Diagnostics and therapy,431,578.23,0.075024
+10,"Heart attack, catheter treatment",7,Emergency department,431,180.46,0.023414
+11,Chemotherapy session,1,Ward,1837,1664.33,0.970242
+11,Chemotherapy session,6,Diagnostics and therapy,1837,51.05,0.029758
+12,Colon cancer surgery,1,Ward,189,6400.96,0.44065
+12,Colon cancer surgery,2,Theatre and anaesthesia,189,5631.39,0.387672
+12,Colon cancer surgery,3,Intensive care,189,2052.86,0.141321
+12,Colon cancer surgery,6,Diagnostics and therapy,189,385.28,0.026523
+12,Colon cancer surgery,7,Emergency department,189,55.68,0.003833
+13,Caesarean birth,1,Ward,416,2995.47,0.519382
+13,Caesarean birth,2,Theatre and anaesthesia,416,1761.46,0.305418
+13,Caesarean birth,5,Delivery suite,416,833.98,0.144603
+13,Caesarean birth,6,Diagnostics and therapy,416,176.46,0.030597
+14,Colon polyps,1,Ward,1834,353.01,0.293598
+14,Colon polyps,6,Diagnostics and therapy,1834,849.34,0.706402
+15,Delirium,1,Ward,271,7322.91,0.921253
+15,Delirium,6,Diagnostics and therapy,271,360.35,0.045333
+15,Delirium,7,Emergency department,271,265.6,0.033414

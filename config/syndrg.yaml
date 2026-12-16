@@ -1,0 +1,158 @@
+# SynDRG: a fictional diagnosis-related group system for the Synthetic General Hospital.
+#
+# It follows the published logic shared by DRG systems (Fetter et al., 1980; Busse et
+# al., 2011): (1) the principal diagnosis assigns a major diagnostic category (MDC);
+# (2) a major procedure moves the case into a surgical partition; (3) a severity level
+# computed from secondary diagnoses, age and intensive care splits the base group.
+# Codes, groups and thresholds are our own and do not reproduce any national grouper.
+#
+# DRG code format: S + MDC (2 digits) + base number (2 digits) + split letter.
+# Base numbers 11-19 are surgical partitions, 21-49 medical partitions.
+# Example: S0511A = MDC 05, surgical base 11, highest severity split.
+
+mdc:
+  1: Nervous system
+  4: Respiratory system
+  5: Circulatory system
+  6: Digestive system
+  7: Hepatobiliary system and pancreas
+  8: Musculoskeletal system
+  9: Skin, subcutaneous tissue and breast
+  10: Endocrine, nutritional and metabolic
+  11: Kidney and urinary tract
+  12: Male reproductive system
+  13: Female reproductive system
+  14: Pregnancy and childbirth
+  17: Neoplasms treated by chemotherapy
+  18: Infectious diseases
+  23: Factors influencing health status
+
+# Severity: the case complexity score is the sum of the CC levels of the secondary
+# diagnoses, sorted from highest to lowest and discounted by `decay` per position
+# (score = sum cc_i * decay^(i-1)). Age and intensive care add points.
+severity:
+  decay: 0.75
+  age_points: [{min_age: 75, points: 0.5}, {min_age: 85, points: 1.0}]
+  icu_points: [{min_hours: 24, points: 1.0}, {min_hours: 96, points: 2.0}]
+  levels: [1.0, 2.0, 3.5, 5.0]       # score thresholds for levels 1, 2, 3, 4 (level 0 below 1.0)
+
+# Plain names of the disease groups (a DRG without its split letter), used where people
+# read results: dashboards and the website. Every group of the catalogue needs one.
+plain_names:
+  S0111: Carpal tunnel surgery
+  S0121: Stroke
+  S0122: Mini-stroke (TIA)
+  S0123: Epileptic seizure
+  S0124: Brain haemorrhage
+  S0125: Parkinson's disease
+  S0126: Febrile seizure
+  S0127: Carpal tunnel syndrome, no surgery
+  S0421: Pneumonia
+  S0422: COPD flare-up
+  S0423: Bronchiolitis
+  S0424: Pneumonia in a child
+  S0425: Asthma attack
+  S0511: Heart attack, catheter treatment
+  S0512: Atrial fibrillation, ablation
+  S0521: Heart attack, no catheter treatment
+  S0522: Heart failure
+  S0523: Atrial fibrillation, no ablation
+  S0524: Chest pain, observation
+  S0525: Fainting and collapse
+  S0526: Chronic coronary heart disease
+  S0612: Appendix removal
+  S0613: Groin hernia repair
+  S0614: Colon cancer surgery
+  S0615: Bowel obstruction surgery
+  S0616: Diverticular disease surgery
+  S0631: Gastrointestinal bleeding
+  S0633: Stomach and bowel infection
+  S0634: Appendicitis, no surgery
+  S0635: Groin hernia, no surgery
+  S0636: Colon cancer, no surgery
+  S0637: Bowel obstruction, no surgery
+  S0638: Diverticular disease, no surgery
+  S0639: Stomach virus in a child
+  S0640: Colon polyps
+  S0641: Acid reflux disease
+  S0711: Bile duct obstruction, procedure
+  S0712: Gallbladder removal
+  S0721: Acute pancreatitis
+  S0722: Alcohol-related liver disease
+  S0723: Bile duct obstruction, no procedure
+  S0724: Gallstones, no surgery
+  S0811: Hip fracture surgery
+  S0812: Planned hip replacement
+  S0813: Planned knee replacement
+  S0814: Forearm fracture surgery
+  S0815: Ankle fracture surgery
+  S0816: Spinal disc surgery
+  S0817: Knee arthroscopy
+  S0831: Hip fracture, no surgery
+  S0832: Hip osteoarthritis, no surgery
+  S0833: Knee osteoarthritis, no surgery
+  S0834: Forearm fracture, no surgery
+  S0835: Ankle fracture, no surgery
+  S0836: Spinal disc disorder, no surgery
+  S0837: Knee injury, no surgery
+  S0911: Skin infection, surgery
+  S0912: Breast cancer surgery
+  S0921: Skin infection, no surgery
+  S0922: Breast cancer, no surgery
+  S1011: Thyroid surgery
+  S1021: Diabetes with acute complication
+  S1022: Dehydration
+  S1023: Enlarged thyroid, no surgery
+  S1111: Kidney stone removal
+  S1112: Bladder tumour surgery
+  S1123: Urinary tract infection
+  S1124: Acute kidney injury
+  S1125: Kidney stones, no procedure
+  S1126: Bladder tumour, no surgery
+  S1127: Kidney infection
+  S1128: Bladder disorder
+  S1211: Enlarged prostate surgery
+  S1212: Prostate cancer surgery
+  S1221: Enlarged prostate, no surgery
+  S1222: Prostate cancer, no surgery
+  S1311: Hysterectomy for fibroids
+  S1321: Fibroids, no surgery
+  S1411: Caesarean birth
+  S1412: Miscarriage, procedure
+  S1421: Normal birth
+  S1422: Caesarean birth, not operated
+  S1423: Miscarriage, no procedure
+  S1721: Chemotherapy session
+  S1821: Sepsis
+  S2321: Delirium
+  S2322: Frailty and falls
+  S9999: Ungroupable case
+
+# Split rules for groups with `split: true`: A = level 3-4, B = level 1-2, C = level 0.
+# Groups with `split: false` get the letter Z.
+splits:
+  A: 3
+  B: 1
+  C: 0
+
+# Error group for cases that cannot be grouped (missing or invalid principal diagnosis).
+error_drg: {code: S9999Z, label: Ungroupable case (principal diagnosis missing or invalid)}
+
+# National SynDRG catalogue. Relative weights are derived the way national agencies
+# derive them from calculation hospitals (InEK, 2016; Busse et al., 2011): the mean
+# cost of the cases in each group, divided by the mean cost of all cases. Here the
+# "national" cases are a Monte Carlo reference population drawn from the case-mix
+# model, costed with the national reference unit costs below. These unit costs are
+# synthetic assumptions; they deliberately differ a little from the Synthetic General
+# Hospital's own costs, as a national average differs from any single hospital.
+catalogue:
+  reference_cases_per_group: 2000
+  procedure_not_done_share: 0.01    # admitted for a procedure that was then not done (assumption)
+  base_rate: 3900                    # EUR per relative weight 1.0 (assumption; see calibration register)
+  unit_costs:
+    ward_day: {medical: 540, surgical: 600, maternity: 470, paediatric: 640}
+    icu_day: 2250
+    ed_visit: 240
+    daycase_place: 170
+    procedure_minute: {OR: 24.0, CATH: 21.0, ENDO: 11.0, DEL: 2.2, DCU: 1.6, WARD: 1.0}
+    anaesthesia_minute: 9.0

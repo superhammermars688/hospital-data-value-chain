@@ -1,0 +1,161 @@
+# Finance and HR parameters. All amounts are synthetic assumptions in EUR at 2025
+# price level, chosen to be of a plausible order of magnitude for a European general
+# hospital (see docs/calibration_register.md). They are not figures of any real
+# hospital or employer.
+
+# Annual employer cost per FTE (gross pay plus employer social contributions).
+staff_groups:
+  physician: {annual_cost: 128000, label: Physicians}
+  nursing: {annual_cost: 68000, label: Nursing staff}
+  functional: {annual_cost: 64000, label: Functional and medical-technical staff}
+  admin: {annual_cost: 58000, label: Administrative staff}
+  service: {annual_cost: 47000, label: Service staff}
+employer_social_share: 0.21        # share of employer cost that is social contributions
+contract_hours_per_fte_year: 2002  # 38.5 hours x 52 weeks
+productive_share: 0.78             # after leave, sickness and training
+salary_dispersion_sd: 0.08         # spread of individual pay around the group mean
+
+# How department physicians record their time across cost centres (rostering).
+# `wards` is split across the department's wards in proportion to beds.
+physician_time_split:
+  INT: {wards: 0.62, OPC: 0.18, ED: 0.10, DCU: 0.10}
+  CAR: {wards: 0.50, OPC: 0.20, CATH: 0.22, ED: 0.08}
+  GAS: {wards: 0.45, OPC: 0.17, ENDO: 0.33, ED: 0.05}
+  NEU: {wards: 0.68, OPC: 0.22, ED: 0.10}
+  GER: {wards: 0.85, OPC: 0.15}
+  SUR: {wards: 0.38, OPC: 0.17, OR: 0.40, ED: 0.05}
+  ORT: {wards: 0.33, OPC: 0.25, OR: 0.37, ED: 0.05}
+  URO: {wards: 0.38, OPC: 0.22, OR: 0.35, DCU: 0.05}
+  OBG: {wards: 0.35, OPC: 0.25, DEL: 0.20, OR: 0.20}
+  PAE: {wards: 0.65, OPC: 0.25, ED: 0.10}
+
+# Fictional chart of accounts. The grouping loosely follows the structure of hospital
+# charts of accounts such as Annex 4 of the German hospital accounting regulation
+# (KHBV); the numbers are our own.
+accounts:
+  "6000": {label: Salaries - physicians, type: personnel, staff_group: physician}
+  "6010": {label: Salaries - nursing, type: personnel, staff_group: nursing}
+  "6020": {label: Salaries - functional and medical-technical service, type: personnel, staff_group: functional}
+  "6030": {label: Salaries - administration, type: personnel, staff_group: admin}
+  "6040": {label: Salaries - service staff, type: personnel, staff_group: service}
+  "6050": {label: Agency and temporary staff, type: other}
+  "6100": {label: Employer social security contributions, type: personnel}
+  "6500": {label: Food and catering supplies, type: material}
+  "6510": {label: Cleaning and household supplies, type: material}
+  "6600": {label: Drugs, type: material}
+  "6601": {label: Blood products, type: material}
+  "6610": {label: Implants, type: material}
+  "6620": {label: Medical consumables (ward stock), type: material}
+  "6630": {label: Procedure and surgical sets, type: material}
+  "6640": {label: Laboratory reagents, type: material}
+  "6650": {label: Imaging consumables and contrast media, type: material}
+  "6660": {label: Purchased medical services, type: other}
+  "6700": {label: Electricity, type: other}
+  "6710": {label: Heating, type: other}
+  "6720": {label: Water, type: other}
+  "6800": {label: Cleaning and laundry services, type: other}
+  "6810": {label: Waste disposal, type: other}
+  "6900": {label: Administrative expenses, type: other}
+  "7000": {label: IT services and licences, type: other}
+  "7200": {label: Maintenance - medical equipment, type: other}
+  "7210": {label: Maintenance - buildings and installations, type: other}
+  "7300": {label: Insurance, type: other}
+  "7600": {label: Depreciation - buildings, type: depreciation}
+  "7610": {label: Depreciation - medical equipment, type: depreciation}
+  "7620": {label: Depreciation - IT and other equipment, type: depreciation}
+
+# Purchase prices on invoices vary slightly around the catalogue price.
+invoice_price_sd: 0.02
+
+# Activity-driven costs.
+food_per_patient_day: 11.0          # account 6500, cost centre CAT
+laundry_per_patient_day: 4.2        # account 6800, cost centre CLN (external laundry)
+
+# Fixed annual costs by account and cost centre (spread evenly over months).
+fixed_annual_costs:
+  # Facilities, waste, water
+  - {account: "6720", cost_centre: FAC, amount: 280000}
+  - {account: "6810", cost_centre: FAC, amount: 500000}
+  - {account: "7210", cost_centre: FAC, amount: 2600000}
+  # Cleaning: in-house team plus an outsourced contract for public areas
+  - {account: "6800", cost_centre: CLN, amount: 1600000}
+  - {account: "6510", cost_centre: CLN, amount: 600000}
+  # Administration, IT, insurance
+  - {account: "6900", cost_centre: ADM, amount: 2400000}
+  - {account: "6900", cost_centre: HRD, amount: 600000}
+  - {account: "6900", cost_centre: MRC, amount: 150000}
+  - {account: "7000", cost_centre: ITD, amount: 3400000}
+  - {account: "7300", cost_centre: ADM, amount: 1500000}
+  # Maintenance contracts for medical equipment
+  - {account: "7200", cost_centre: RAD, amount: 600000}
+  - {account: "7200", cost_centre: OR, amount: 350000}
+  - {account: "7200", cost_centre: CATH, amount: 180000}
+  - {account: "7200", cost_centre: ENDO, amount: 120000}
+  - {account: "7200", cost_centre: LAB, amount: 220000}
+  - {account: "7200", cost_centre: ICU1, amount: 120000}
+  - {account: "7200", cost_centre: ANA, amount: 90000}
+  - {account: "7200", cost_centre: DEL, amount: 40000}
+  - {account: "7200", cost_centre: ED, amount: 60000}
+  - {account: "7200", cost_centre: CSSD, amount: 110000}
+  # General sterile goods not tied to a procedure set
+  - {account: "6630", cost_centre: OR, amount: 1000000}
+  - {account: "6620", cost_centre: CSSD, amount: 500000}
+  # Purchased medical services: external laboratory, night teleradiology, patient transport, dialysis
+  - {account: "6660", cost_centre: LAB, amount: 900000}
+  - {account: "6660", cost_centre: RAD, amount: 400000}
+  - {account: "6660", cost_centre: ED, amount: 500000}
+  - {account: "6660", cost_centre: W1A, amount: 600000}
+  # Agency nursing to cover vacancies
+  - {account: "6050", cost_centre: W1A, amount: 350000}
+  - {account: "6050", cost_centre: W1B, amount: 350000}
+  - {account: "6050", cost_centre: W2A, amount: 300000}
+  - {account: "6050", cost_centre: W3A, amount: 300000}
+  - {account: "6050", cost_centre: W3B, amount: 300000}
+  - {account: "6050", cost_centre: W4A, amount: 300000}
+  - {account: "6050", cost_centre: W4B, amount: 300000}
+  - {account: "6050", cost_centre: ICU1, amount: 300000}
+
+# Energy: electricity intensity in kWh per m2 and year by kind of cost centre, heating
+# intensity for all areas (with a seasonal profile), and prices per kWh.
+energy:
+  electricity_kwh_per_m2: {ward: 120, icu: 260, service: 300, outpatient: 90, med_infra: 160, nonmed_infra: 80}
+  electricity_overrides: {CAT: 250, FAC: 60, OR: 380, RAD: 420}
+  heating_kwh_per_m2: 140
+  heating_monthly_profile: [1.75, 1.6, 1.3, 0.9, 0.5, 0.3, 0.25, 0.25, 0.45, 0.95, 1.35, 1.7]
+  electricity_price: 0.24
+  heating_price: 0.11
+
+# Fixed assets for depreciation (straight line, monthly).
+building_cost_per_m2: 4200
+building_life_years: 40
+equipment:
+  - {asset: CT scanner, cost_centre: RAD, count: 2, unit_cost: 950000, life_years: 8}
+  - {asset: MRI scanner, cost_centre: RAD, count: 1, unit_cost: 1600000, life_years: 8}
+  - {asset: Digital radiography system, cost_centre: RAD, count: 3, unit_cost: 180000, life_years: 8}
+  - {asset: Ultrasound system, cost_centre: RAD, count: 4, unit_cost: 90000, life_years: 7}
+  - {asset: Cardiac catheter laboratory, cost_centre: CATH, count: 1, unit_cost: 1300000, life_years: 8}
+  - {asset: Endoscopy tower, cost_centre: ENDO, count: 2, unit_cost: 220000, life_years: 6}
+  - {asset: Operating room equipment, cost_centre: OR, count: 7, unit_cost: 420000, life_years: 10}
+  - {asset: Anaesthesia workstation, cost_centre: ANA, count: 8, unit_cost: 60000, life_years: 8}
+  - {asset: ICU ventilators and monitors, cost_centre: ICU1, count: 1, unit_cost: 950000, life_years: 8}
+  - {asset: Laboratory analysers, cost_centre: LAB, count: 1, unit_cost: 1100000, life_years: 7}
+  - {asset: Delivery beds and fetal monitors, cost_centre: DEL, count: 1, unit_cost: 160000, life_years: 8}
+  - {asset: Emergency department monitors, cost_centre: ED, count: 1, unit_cost: 300000, life_years: 8}
+  - {asset: Sterilisers and washers, cost_centre: CSSD, count: 1, unit_cost: 500000, life_years: 10}
+  - {asset: Kitchen equipment, cost_centre: CAT, count: 1, unit_cost: 400000, life_years: 10}
+  - {asset: Ward beds and monitors (per bed), cost_centre: WARDS, count: 1, unit_cost: 5400, life_years: 10, per_bed: true}
+  - {asset: IT hardware and network, cost_centre: ITD, count: 1, unit_cost: 900000, life_years: 4, account: "7620"}
+
+# Budget of the analysis year, approved before the year starts (layer L6, decision D2).
+# Finance plans with the hospital's own planning model: the simulation of the same
+# hospital with the demand it expects and without changes decided later. The plan is
+# the mean of several runs with their own seeds, so it is an expected year, not one
+# possible year. The planner expects flat emergency demand (no trend) and does not know
+# of the appointment reminders, which were decided in spring 2025 (assumptions).
+budget:
+  planning_runs: 3
+  seed_offset: 1000            # planning seeds: simulation seed + offset + run number
+  planned_emergency_trend: 0.0
+  include_programmes: false    # the 2025 appointment reminders are not in the budget
+  version: B2025               # budget version as the ERP stores it
+  approved_on: "2024-12-12"

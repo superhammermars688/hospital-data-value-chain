@@ -1,0 +1,506 @@
+{
+ "fhirVersion": "4.0.1",
+ "source": "https://hl7.org/fhir/R4/definitions.json.zip (profiles-resources.json)",
+ "elements": {
+  "ChargeItem": [
+   {
+    "path": "ChargeItem.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ChargeItem.code",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ChargeItem.subject",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ChargeItem.performer.actor",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "Claim": [
+   {
+    "path": "Claim.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.type",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.use",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.patient",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.created",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.provider",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.priority",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.payee.type",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.careTeam.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.careTeam.provider",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.supportingInfo.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.supportingInfo.category",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.diagnosis.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.diagnosis.diagnosis[x]",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.procedure.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.procedure.procedure[x]",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.insurance",
+    "min": 1,
+    "max": "*"
+   },
+   {
+    "path": "Claim.insurance.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.insurance.focal",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.insurance.coverage",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.accident.date",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.item.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.item.productOrService",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.item.detail.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.item.detail.productOrService",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.item.detail.subDetail.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Claim.item.detail.subDetail.productOrService",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "ClaimResponse": [
+   {
+    "path": "ClaimResponse.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.type",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.use",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.patient",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.created",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.insurer",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.outcome",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.item.itemSequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.item.adjudication",
+    "min": 1,
+    "max": "*"
+   },
+   {
+    "path": "ClaimResponse.item.adjudication.category",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.item.detail.detailSequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.item.detail.adjudication",
+    "min": 1,
+    "max": "*"
+   },
+   {
+    "path": "ClaimResponse.item.detail.subDetail.subDetailSequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.addItem.productOrService",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.addItem.adjudication",
+    "min": 1,
+    "max": "*"
+   },
+   {
+    "path": "ClaimResponse.addItem.detail.productOrService",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.addItem.detail.adjudication",
+    "min": 1,
+    "max": "*"
+   },
+   {
+    "path": "ClaimResponse.addItem.detail.subDetail.productOrService",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.addItem.detail.subDetail.adjudication",
+    "min": 1,
+    "max": "*"
+   },
+   {
+    "path": "ClaimResponse.total.category",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.total.amount",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.payment.type",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.payment.amount",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.processNote.text",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.insurance.sequence",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.insurance.focal",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.insurance.coverage",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ClaimResponse.error.code",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "Condition": [
+   {
+    "path": "Condition.subject",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "Coverage": [
+   {
+    "path": "Coverage.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Coverage.beneficiary",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Coverage.payor",
+    "min": 1,
+    "max": "*"
+   },
+   {
+    "path": "Coverage.class.type",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Coverage.class.value",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Coverage.costToBeneficiary.value[x]",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Coverage.costToBeneficiary.exception.type",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "Encounter": [
+   {
+    "path": "Encounter.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Encounter.statusHistory.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Encounter.statusHistory.period",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Encounter.class",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Encounter.classHistory.class",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Encounter.classHistory.period",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Encounter.diagnosis.condition",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Encounter.location.location",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "MedicationDispense": [
+   {
+    "path": "MedicationDispense.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "MedicationDispense.medication[x]",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "MedicationDispense.performer.actor",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "MedicationDispense.substitution.wasSubstituted",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "Observation": [
+   {
+    "path": "Observation.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Observation.code",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Observation.component.code",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "OperationOutcome": [
+   {
+    "path": "OperationOutcome.issue",
+    "min": 1,
+    "max": "*"
+   },
+   {
+    "path": "OperationOutcome.issue.severity",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "OperationOutcome.issue.code",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "Organization": [],
+  "Patient": [
+   {
+    "path": "Patient.communication.language",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Patient.link.other",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Patient.link.type",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "Procedure": [
+   {
+    "path": "Procedure.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Procedure.subject",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Procedure.performer.actor",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "Procedure.focalDevice.manipulated",
+    "min": 1,
+    "max": "1"
+   }
+  ],
+  "ServiceRequest": [
+   {
+    "path": "ServiceRequest.status",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ServiceRequest.intent",
+    "min": 1,
+    "max": "1"
+   },
+   {
+    "path": "ServiceRequest.subject",
+    "min": 1,
+    "max": "1"
+   }
+  ]
+ }
+}

@@ -1,0 +1,1316 @@
+# Columns and tests of the marts models. The descriptions are the data dictionary of the
+# BI export (hdvc export-bi writes them next to the data).
+version: 2
+models:
+- name: dim_account
+  description: General-ledger accounts.
+  columns:
+  - name: account
+    description: General-ledger account.
+    data_tests:
+    - unique
+    - not_null
+  - name: account_label
+    description: Name of the account.
+  - name: account_type
+    description: Account type (personnel, material, energy, depreciation, services, revenue, ...).
+- name: dim_cost_centre
+  description: Cost centres with group, beds and floor area (slowly changing dimension, type 2).
+  columns:
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - unique
+    - not_null
+  - name: cost_centre_name
+    description: Name of the cost centre.
+  - name: cost_centre_kind
+    description: 'Kind of cost centre: ward, icu, service, outpatient, med_infra (medical infrastructure), nonmed_infra.'
+  - name: department
+    description: Clinical department code (fictional hospital).
+  - name: units
+    description: Units booking to the cost centre.
+  - name: cost_centre_group
+    description: 'InEK cost-centre group of a direct cost centre (calculation handbook v4.0, Anlage 6): 01 normal ward including day care, 02 intensive care, 04 theatre, 05 anaesthesia, 06 delivery suite, 07 cardiac diagnostics, 08 endoscopy, 09 radiology, 10 laboratory, 12 therapeutic procedures, 13 patient admission (emergency). Empty for infrastructure cost centres and the outpatient clinics.'
+  - name: beds
+    description: Beds set up (staffed) in the unit.
+  - name: area_m2
+    description: Floor area in square metres (energy allocation).
+  - name: zones
+    description: Building zones of the cost centre (energy meters).
+  - name: valid_from
+    description: First day this version of the cost centre is valid.
+  - name: valid_to
+    description: Last day this version is valid; empty while current.
+  - name: is_current
+    description: Current version.
+- name: dim_date
+  description: 'Date dimension: local days from the start of the simulation to the extract, with the working calendar.'
+  columns:
+  - name: date
+    description: Local calendar date (hospital time zone).
+    data_tests:
+    - unique
+    - not_null
+  - name: year
+    description: Calendar year.
+  - name: quarter
+    description: Quarter as YYYY-Qn.
+  - name: month
+    description: First day of the month (local).
+  - name: month_label
+    description: Month as YYYY-MM.
+  - name: month_name
+    description: Month name.
+  - name: iso_year
+    description: ISO 8601 week-numbering year.
+  - name: iso_week
+    description: ISO 8601 week number.
+  - name: day_of_week
+    description: Day of week, 1 = Monday ... 7 = Sunday.
+  - name: weekday_name
+    description: Name of the weekday.
+  - name: is_weekend
+    description: Saturday or Sunday.
+  - name: is_public_holiday
+    description: Public holiday of the fictional state.
+  - name: is_working_day
+    description: Neither weekend nor public holiday.
+  - name: in_analysis_period
+    description: Inside the analysis period of the run (warm-up and run-out days are outside).
+- name: dim_department
+  description: Clinical departments with their wards and beds.
+  columns:
+  - name: department
+    description: Clinical department code (fictional hospital).
+    data_tests:
+    - unique
+    - not_null
+  - name: department_name
+    description: Name of the clinical department.
+  - name: wards
+    description: Number of wards of the department.
+  - name: ward_beds
+    description: Ward beds of the department.
+- name: dim_diagnosis
+  description: ICD-10 codes used by the hospital.
+  columns:
+  - name: icd10
+    description: ICD-10 code.
+    data_tests:
+    - unique
+    - not_null
+  - name: diagnosis_label
+    description: Description of the ICD-10 code.
+  - name: icd10_letter
+    description: ICD-10 chapter letter.
+- name: dim_drg
+  description: SynDRG groups with major diagnostic category and cost weight.
+  columns:
+  - name: drg
+    description: Diagnosis-related group of the synthetic grouper (SynDRG).
+    data_tests:
+    - unique
+    - not_null
+  - name: drg_label
+    description: Description of the DRG.
+  - name: mdc
+    description: Major diagnostic category (number).
+  - name: mdc_label
+    description: Name of the major diagnostic category.
+  - name: partition
+    description: 'DRG partition: surgical (O), other procedure (A) or medical (M).'
+  - name: relative_weight
+    description: Cost weight of the DRG (case-mix points per case).
+  - name: mean_los
+    description: Mean length of stay of the DRG in the grouper's reference data (days).
+  - name: base_rate
+    description: Base rate in euro; payment = base rate x cost weight.
+  - name: base_drg
+    description: Disease group, the DRG without its split letter.
+  - name: disease
+    description: Plain name of the disease group (config/syndrg.yaml).
+    data_tests:
+    - not_null
+  - name: level_order
+    description: Order of the complication levels (1 none, 2 some, 3 major); empty where the group is not split.
+  - name: complications
+    description: 'Complications or comorbidities the split letter stands for: None, Some, Major; empty where the group is not split.'
+- name: dim_drug
+  description: Drug catalogue.
+  columns:
+  - name: drug_code
+    description: Pharmacy drug code.
+    data_tests:
+    - unique
+    - not_null
+  - name: inn
+    description: International non-proprietary name of the drug.
+  - name: dose_unit
+    description: Unit of the dispensed quantity.
+  - name: route
+    description: Route of administration.
+  - name: unit_price
+    description: Price per unit in euro.
+- name: dim_employee
+  description: Staff with role, home cost centre and FTE (pseudonymised).
+  columns:
+  - name: employee_key
+    description: Pseudonymous employee key.
+    data_tests:
+    - unique
+    - not_null
+  - name: staff_group
+    description: 'Staff group (role): physician, nurse, allied health, administration, ...'
+  - name: home_cost_centre
+    description: Cost centre the employee is assigned to in the HR master.
+  - name: department
+    description: Department of the employee, if clinical.
+  - name: fte
+    description: Contracted full-time equivalent.
+  - name: contract_start_year
+    description: Year the contract started.
+  - name: status
+    description: Employment status.
+- name: dim_imaging_exam
+  description: Imaging examination catalogue.
+  columns:
+  - name: exam_code
+    description: Imaging examination code (local catalogue).
+    data_tests:
+    - unique
+    - not_null
+  - name: exam_label
+    description: Description of the imaging examination.
+  - name: modality
+    description: Imaging modality (CR, CT, MR, US, ...).
+  - name: planned_minutes
+    description: Planned duration in minutes from the catalogue.
+  - name: contrast
+    description: Examination with contrast medium.
+- name: dim_item
+  description: Item master of materials and implants.
+  columns:
+  - name: item_code
+    description: Materials-management item code.
+    data_tests:
+    - unique
+    - not_null
+  - name: item_label
+    description: Description of the item.
+  - name: category
+    description: Item category (consumable, procedure set, implant, ...).
+  - name: unit_price
+    description: Price per unit in euro.
+  - name: supplier
+    description: Supplier (fictional).
+- name: dim_lab_test
+  description: Laboratory test catalogue (LOINC).
+  columns:
+  - name: loinc
+    description: LOINC code of the laboratory test.
+    data_tests:
+    - unique
+    - not_null
+  - name: test_label
+    description: Name of the laboratory test.
+  - name: unit
+    description: Unit of the result.
+  - name: ref_low
+    description: Lower limit of the reference interval.
+  - name: ref_high
+    description: Upper limit of the reference interval.
+- name: dim_patient
+  description: Patients after the patient index (pseudonymised; year of birth only).
+  columns:
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - unique
+    - not_null
+  - name: birth_year
+    description: Year of birth (day and month are not published).
+  - name: sex
+    description: Administrative sex (F, M).
+  - name: region
+    description: Residence region (fictional, R01 ... R12).
+  - name: insurer
+    description: Health insurer (fictional).
+  - name: n_records
+    description: Medical record numbers the patient index merged into this person.
+  - name: registered
+    description: The person was registered by the patient administration (not only scheduled).
+  - name: first_seen_date
+    description: Date the person first appeared in a source system.
+- name: dim_procedure
+  description: Procedure catalogue.
+  columns:
+  - name: procedure_code
+    description: Hospital procedure code (local catalogue).
+    data_tests:
+    - unique
+    - not_null
+  - name: procedure_label
+    description: Description of the procedure.
+  - name: resource
+    description: Resource the procedure uses (OR, CATH, ENDO, DEL, WARD, ...).
+  - name: planned_minutes
+    description: Planned duration in minutes from the catalogue.
+  - name: changeover_minutes
+    description: Planned changeover (cleaning and preparing the room) after the procedure, minutes.
+  - name: or_class
+    description: Procedure performed in the operating theatre suite.
+  - name: anaesthesia
+    description: Usual anaesthesia type.
+  - name: implant_item
+    description: Implant item used, if any.
+- name: dim_unit
+  description: Organisational units and the cost centre each one books to.
+  columns:
+  - name: unit
+    description: Organisational unit code (ward, intensive care unit or service).
+    data_tests:
+    - unique
+    - not_null
+  - name: unit_name
+    description: Name of the unit.
+  - name: unit_kind
+    description: 'Kind of unit: ward, icu, service, outpatient, med_infra, nonmed_infra.'
+  - name: department
+    description: Department of a ward; empty for shared units.
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+  - name: beds
+    description: Beds set up (staffed) in the unit.
+  - name: bed_class
+    description: 'Bed class of a ward: medical, surgical, maternity, paediatric.'
+- name: fct_appointment
+  description: Outpatient appointments.
+  columns:
+  - name: appointment_key
+    description: Pseudonymous appointment key.
+    data_tests:
+    - unique
+    - not_null
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: clinic
+    description: Outpatient clinic.
+  - name: department
+    description: Clinical department code (fictional hospital).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_department')
+          field: department
+  - name: appointment_type
+    description: New or follow-up appointment.
+  - name: appointment_date
+    description: Local date of the appointment.
+  - name: start_hour
+    description: Local hour of the appointment.
+  - name: duration_min
+    description: Booked duration in minutes.
+  - name: lead_days
+    description: Days from booking to appointment.
+  - name: status
+    description: attended, no-show, scheduled or not reported.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - attended
+          - no-show
+          - scheduled
+          - not reported
+- name: fct_bed_census
+  description: Bed census per ward or intensive care unit and day.
+  columns:
+  - name: unit
+    description: Organisational unit code (ward, intensive care unit or service).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_unit')
+          field: unit
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: date
+    description: Local calendar date (hospital time zone).
+  - name: beds
+    description: Beds set up in the unit.
+  - name: midnight_census
+    description: Patients in the unit at the midnight that ends the day.
+  - name: arrivals
+    description: Stays that started in the unit during the day (admissions and transfers in).
+  - name: departures
+    description: Stays that ended in the unit during the day (discharges and transfers out).
+  - name: occupied_hours
+    description: Patient-hours in the unit during the day.
+  - name: occupancy_midnight
+    description: Midnight census / beds.
+  - name: occupancy_hours
+    description: Occupied hours / (beds x 24).
+  data_tests:
+  - unique:
+      arguments:
+        column_name: unit || '|' || date
+- name: fct_budget
+  description: Approved budget (cost plan) of the analysis year by month, cost centre and account, from the planning module of the ERP. Finance approved it before the year began; it is the mean of the planning runs (src/hdvc/simulation/plan.py).
+  columns:
+  - name: version
+    description: Budget version (for example B2025).
+    data_tests:
+    - not_null
+  - name: approved_on
+    description: Date the budget was approved.
+  - name: month
+    description: First day of the budget month.
+    data_tests:
+    - not_null
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: account
+    description: General-ledger account (cost type).
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account
+  - name: amount
+    description: Budgeted amount in euro.
+    data_tests:
+    - not_null
+- name: fct_budget_activity
+  description: Activity plan behind the budget, by month, cost centre and driver (patient days, visits, theatre minutes, interventions, deliveries, tests, examinations and the quantity of each ward-stock item).
+  columns:
+  - name: version
+    description: Budget version.
+  - name: approved_on
+    description: Date the budget was approved.
+  - name: month
+    description: First day of the planned month.
+    data_tests:
+    - not_null
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: driver
+    description: Activity driver; `item:<item code>` for the planned quantity of a ward-stock item.
+    data_tests:
+    - not_null
+  - name: quantity
+    description: Planned quantity (mean of the planning runs).
+    data_tests:
+    - not_null
+- name: fct_charge
+  description: Charged services per encounter.
+  columns:
+  - name: charge_key
+    description: Pseudonymous charge-line key.
+    data_tests:
+    - unique
+    - not_null
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: sending_system
+    description: Source system of the charge (ris, lis, theatre, ...).
+  - name: service_date
+    description: Local date of the service.
+  - name: code_system
+    description: Code system of the service code.
+  - name: service_code
+    description: Service code.
+  - name: quantity
+    description: Quantity charged.
+  - name: performing_unit
+    description: Unit that performed the service.
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+- name: fct_claim
+  description: Claims to insurers and their outcome.
+  columns:
+  - name: claim_key
+    description: Pseudonymous claim key.
+    data_tests:
+    - unique
+    - not_null
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: insurer
+    description: Health insurer (fictional).
+  - name: drg
+    description: Diagnosis-related group of the synthetic grouper (SynDRG).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_drg')
+          field: drg
+  - name: relative_weight
+    description: Cost weight of the DRG (case-mix points per case).
+  - name: base_rate
+    description: Base rate in euro; payment = base rate x cost weight.
+  - name: amount
+    description: Claimed amount (euro).
+  - name: created_date
+    description: Date the claim was created.
+  - name: status
+    description: paid, refused or open.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - paid
+          - refused
+          - open
+  - name: paid_amount
+    description: Amount paid (euro).
+  - name: adjudicated_date
+    description: Date the insurer decided.
+  - name: days_to_payment
+    description: Days from claim to payment.
+- name: fct_dispense
+  description: Patient-specific drug dispenses.
+  columns:
+  - name: dispense_key
+    description: Pseudonymous dispense key.
+    data_tests:
+    - unique
+    - not_null
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: unit
+    description: Ward the drug was dispensed to.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_unit')
+          field: unit
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: drug_code
+    description: Pharmacy drug code.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_drug')
+          field: drug_code
+  - name: quantity
+    description: Quantity dispensed in the dose unit.
+  - name: dose_unit
+    description: Unit of the dispensed quantity.
+  - name: route
+    description: Route of administration.
+  - name: dispense_date
+    description: Local date of the dispense.
+  - name: unit_price
+    description: Price per unit in euro.
+  - name: cost_eur
+    description: Cost of the dispense (euro).
+  - name: station_retired
+    description: Dispensed to a retired station code, mapped to its ward by the platform (Q09).
+- name: fct_encounter
+  description: One row per encounter with dates, length of stay, coding, claim, readmission and resource use.
+  columns:
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - unique
+    - not_null
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: encounter_class
+    description: inpatient, day case, emergency (ED visit) or outpatient.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - inpatient
+          - day case
+          - emergency
+          - outpatient
+  - name: patient_type
+    description: Patient type of the admission (HL7 PV1-18).
+  - name: admission_type
+    description: 'Admission type code (HL7 PV1-4): E emergency, C elective, L labour and delivery, R routine.'
+  - name: admission_type_label
+    description: Admission type in words.
+  - name: department
+    description: Clinical department code (fictional hospital).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_department')
+          field: department
+  - name: admit_date
+    description: Local admission (or visit) date.
+  - name: discharge_date
+    description: Local discharge date; empty while still in hospital.
+  - name: admit_hour
+    description: Local hour of admission (0-23).
+  - name: discharge_hour
+    description: Local hour of discharge (0-23).
+  - name: is_discharged
+    description: Discharged before the extract.
+  - name: los_days
+    description: Length of stay in midnights (discharge date - admission date).
+  - name: los_hours
+    description: Length of stay in hours.
+  - name: age_years
+    description: Age at admission in years (from year of birth).
+  - name: age_band
+    description: Age band at admission.
+  - name: discharge_disposition
+    description: Discharge disposition code of the patient administration (PV1-36, local table).
+  - name: discharge_disposition_label
+    description: 'Discharge disposition in words: home, admitted to this hospital (from the emergency department), died, left without being seen, cancelled.'
+  - name: transfers
+    description: Transfers between units during the stay.
+  - name: ed_encounter_key
+    description: Emergency-department encounter that led to this admission, if any.
+  - name: triage_level
+    description: Emergency triage level (1 most urgent ... 5).
+  - name: drg
+    description: Diagnosis-related group of the synthetic grouper (SynDRG).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_drg')
+          field: drg
+  - name: drg_relative_weight
+    description: Cost weight of the coded DRG; its mean over cases is the case-mix index.
+  - name: mdc
+    description: Major diagnostic category (number).
+  - name: severity_level
+    description: Severity level of the grouping.
+  - name: coded_principal_dx
+    description: Coded principal diagnosis (ICD-10).
+  - name: is_coded
+    description: The case has been coded and grouped.
+  - name: icu_hours
+    description: Intensive-care hours of the coded case.
+  - name: is_readmission_30d
+    description: Emergency inpatient admission within 30 days of the patient's previous inpatient discharge.
+  - name: readmitted_within_30d
+    description: The patient had an emergency inpatient readmission within 30 days of this discharge.
+  - name: lab_tests
+    description: Laboratory results of the encounter.
+  - name: imaging_exams
+    description: Imaging examinations performed and reported.
+  - name: or_cases
+    description: Theatre cases.
+  - name: or_room_minutes
+    description: Minutes in the theatre room.
+  - name: nursing_minutes
+    description: Documented nursing care minutes.
+  - name: nursing_days
+    description: Days with nursing documentation.
+  - name: drug_cost_eur
+    description: Cost of patient-specific drug dispenses (euro).
+  - name: material_cost_eur
+    description: Value of patient-related material issues (euro).
+  - name: implants
+    description: Implanted items.
+  - name: implant_cost_eur
+    description: Cost of implants (euro).
+  - name: claim_key
+    description: Pseudonymous claim key.
+  - name: claim_amount
+    description: Amount of the latest claim to the insurer (euro).
+  - name: claim_status
+    description: 'Status of the latest claim: paid, refused, open.'
+  - name: paid_amount
+    description: Amount paid by the insurer (euro).
+  - name: discharge_time_repaired
+    description: The discharge time was missing in the visit record and was taken from the ADT event (Q03).
+  - name: discharge_time_suspect
+    description: The discharge was entered late; its time is the entry time, not the real one (Q02).
+  - name: discharged_in_analysis_period
+    description: Discharged inside the analysis period; the usual filter for indicators.
+- name: fct_energy
+  description: Metered energy per zone and month.
+  columns:
+  - name: month
+    description: First day of the month (local).
+  - name: zone
+    description: Building zone with its own meters.
+  - name: electricity_kwh
+    description: Electricity in kWh.
+  - name: heat_kwh
+    description: Heat in kWh.
+  data_tests:
+  - unique:
+      arguments:
+        column_name: month || '|' || zone
+- name: fct_gl
+  description: General-ledger postings.
+  columns:
+  - name: doc_no
+    description: Ledger document number.
+  - name: posting_date
+    description: Posting date.
+  - name: month
+    description: First day of the month (local).
+  - name: account
+    description: General-ledger account.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: amount
+    description: Amount in euro (cost positive).
+  - name: doc_type
+    description: Document type (PAY payroll, INV invoice, DEP depreciation, ...).
+- name: fct_imaging_exam
+  description: Imaging examinations with room and reporting times.
+  columns:
+  - name: exam_key
+    description: Pseudonymous imaging examination key (accession).
+  - name: order_key
+    description: Pseudonymous order key.
+    data_tests:
+    - unique
+    - not_null
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: exam_code
+    description: Imaging examination code (local catalogue).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_imaging_exam')
+          field: exam_code
+  - name: modality
+    description: Imaging modality (CR, CT, MR, US, ...).
+  - name: priority
+    description: 'Order priority: S (STAT, urgent) or R (routine).'
+  - name: ordering_unit
+    description: Unit that placed the order.
+  - name: ordering_cost_centre
+    description: Cost centre of the ordering unit.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: exam_date
+    description: Local date of the examination.
+  - name: exam_hour
+    description: Local hour the examination started.
+  - name: exam_minutes
+    description: Minutes in the examination room.
+  - name: report_minutes
+    description: Minutes from end of examination to signed report.
+  - name: order_to_report_min
+    description: Minutes from order to signed report.
+  - name: status
+    description: ordered or reported.
+- name: fct_implant
+  description: Implants used in theatre cases.
+  columns:
+  - name: implant_key
+    description: Pseudonymous key of an implanted item.
+    data_tests:
+    - unique
+    - not_null
+  - name: item_code
+    description: Materials-management item code.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_item')
+          field: item_code
+  - name: unit_price
+    description: Price per unit in euro.
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: or_case_key
+    description: Pseudonymous theatre-case key.
+  - name: implant_date
+    description: Local date of implantation.
+- name: fct_lab_result
+  description: Laboratory results with turnaround times.
+  columns:
+  - name: result_key
+    description: Key of one test on one specimen (specimen key / LOINC).
+    data_tests:
+    - unique
+    - not_null
+  - name: specimen_key
+    description: Pseudonymous specimen key.
+  - name: order_line_key
+    description: Pseudonymous laboratory order-line key.
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: loinc
+    description: LOINC code of the laboratory test.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_lab_test')
+          field: loinc
+  - name: priority
+    description: 'Order priority: S (STAT, urgent) or R (routine).'
+  - name: ordering_unit
+    description: Unit that placed the order.
+  - name: ordering_cost_centre
+    description: Cost centre of the ordering unit.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: result_date
+    description: Local date of the result.
+  - name: value_type
+    description: 'HL7 value type: NM numeric, CWE coded, ST text.'
+  - name: value_numeric
+    description: Numeric result (in the unit given; mg/dL glucose labelled mmol/L is corrected, Q05).
+  - name: result_unit
+    description: Unit of the result.
+  - name: abnormal_flag
+    description: 'Abnormal flag: N normal, L low, H high, A abnormal.'
+  - name: unit_corrected
+    description: The unit was corrected by the platform (Q05).
+  - name: encounter_link
+    description: 'How the result was linked to the encounter: message (visit number in the message) or platform (Q04 linkage).'
+  - name: order_to_result_min
+    description: Minutes from order to result.
+  - name: collect_to_result_min
+    description: Minutes from specimen collection to result.
+  - name: receipt_to_result_min
+    description: Minutes from receipt in the laboratory to result (intra-laboratory turnaround).
+  - name: stat_within_target
+    description: STAT numeric result reported within 60 minutes of receipt (empty for routine).
+- name: fct_material_issue
+  description: Materials issued to cost centres and cases.
+  columns:
+  - name: issue_key
+    description: Pseudonymous material-issue key.
+    data_tests:
+    - unique
+    - not_null
+  - name: issue_date
+    description: Date of the issue.
+  - name: unit
+    description: Unit receiving the material.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_unit')
+          field: unit
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: item_code
+    description: Materials-management item code.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_item')
+          field: item_code
+  - name: category
+    description: Item category (consumable, procedure set, implant, ...).
+  - name: quantity
+    description: Quantity issued.
+  - name: unit_price
+    description: Price per unit in euro.
+  - name: value_eur
+    description: Value of the issue (euro).
+  - name: issue_type
+    description: 'Type of issue: patient (case-related) or stock (cost-centre consumption).'
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: or_case_key
+    description: Pseudonymous theatre-case key.
+- name: fct_nursing_day
+  description: Nursing care per patient and day.
+  columns:
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: unit
+    description: Unit where the care was given.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_unit')
+          field: unit
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: care_date
+    description: Local date of care.
+  - name: care_level
+    description: Nursing care level of the day.
+  - name: icu_score
+    description: Intensive-care workload score of the day (intensive care only).
+  - name: care_minutes
+    description: Nursing minutes of the day.
+  data_tests:
+  - unique:
+      arguments:
+        column_name: encounter_key || '|' || care_date || '|' || unit
+- name: fct_or_case
+  description: Theatre cases with times and team.
+  columns:
+  - name: or_case_key
+    description: Pseudonymous theatre-case key.
+    data_tests:
+    - unique
+    - not_null
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: suite
+    description: Theatre suite (OR main theatres, ENDO endoscopy, CATH catheter laboratory, ...).
+  - name: room
+    description: Theatre room.
+  - name: procedure_code
+    description: Hospital procedure code (local catalogue).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_procedure')
+          field: procedure_code
+  - name: urgency
+    description: Elective or emergency.
+  - name: anaesthesia_type
+    description: Anaesthesia type.
+  - name: case_date
+    description: Local date of the case.
+  - name: start_hour
+    description: Local hour the patient entered the room.
+  - name: room_minutes
+    description: Minutes from patient in to patient out.
+  - name: procedure_minutes
+    description: Minutes from incision to closure.
+  - name: incision_missing
+    description: Incision time not recorded (Q08).
+  - name: in_to_incision_min
+    description: Minutes from patient in to incision.
+  - name: surgeon_key
+    description: Pseudonymous key of the operating surgeon.
+  - name: anaesthetist_key
+    description: Pseudonymous key of the anaesthetist.
+  - name: scrub_nurse_key
+    description: Pseudonymous key of the scrub nurse.
+- name: fct_payroll
+  description: Payroll cost per employee and month.
+  columns:
+  - name: month
+    description: First day of the month (local).
+  - name: employee_key
+    description: Pseudonymous employee key.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_employee')
+          field: employee_key
+  - name: staff_group
+    description: 'Staff group (role): physician, nurse, allied health, administration, ...'
+  - name: cost_centre
+    description: Cost centre the pay is booked to.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: gross_pay
+    description: Gross pay (euro).
+  - name: employer_social
+    description: Employer social charges (euro).
+  - name: total_cost
+    description: Gross pay plus employer charges (euro).
+  data_tests:
+  - unique:
+      arguments:
+        column_name: month || '|' || employee_key || '|' || cost_centre
+- name: fct_staff_hours
+  description: Hours worked per employee, month and cost centre.
+  columns:
+  - name: month
+    description: First day of the month (local).
+  - name: employee_key
+    description: Pseudonymous employee key.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_employee')
+          field: employee_key
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: staff_group
+    description: 'Staff group (role): physician, nurse, allied health, administration, ...'
+  - name: home_cost_centre
+    description: Cost centre the employee is assigned to in the HR master.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: hours
+    description: Hours worked on the cost centre in the month.
+  - name: roster_lines
+    description: Roster lines added up (more than one is a Q11 finding).
+  - name: cost_centre_suspect
+    description: Booking flagged by the quality checks (Q10, Q11).
+  data_tests:
+  - unique:
+      arguments:
+        column_name: month || '|' || employee_key || '|' || cost_centre
+- name: fct_waiting_list
+  description: Elective waiting list.
+  columns:
+  - name: waiting_list_key
+    description: Pseudonymous waiting-list entry key.
+    data_tests:
+    - unique
+    - not_null
+  - name: patient_key
+    description: Pseudonymous patient key (one per person after the patient index).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_patient')
+          field: patient_key
+  - name: department
+    description: Clinical department code (fictional hospital).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_department')
+          field: department
+  - name: planned_procedure
+    description: Planned procedure.
+  - name: referral_date
+    description: Date of referral to the list.
+  - name: tci_date
+    description: Date to come in (admission date offered).
+  - name: wait_days
+    description: Days waited from referral to admission.
+  - name: cancellations
+    description: Times the admission was cancelled and rebooked.
+  - name: status
+    description: Status of the entry.
+  - name: encounter_key
+    description: Pseudonymous encounter (visit) key; HMAC-SHA-256 of the visit number.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fct_encounter')
+          field: encounter_key
+- name: fct_ward_stock_issue
+  description: Drugs issued to ward stock.
+  columns:
+  - name: issue_id
+    description: Issue document number.
+    data_tests:
+    - unique
+    - not_null
+  - name: issue_date
+    description: Date of the issue.
+  - name: unit
+    description: Ward receiving the stock.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_unit')
+          field: unit
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: drug_code
+    description: Pharmacy drug code.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_drug')
+          field: drug_code
+  - name: value_eur
+    description: Value of the issue (euro).
+- name: mart_dq_scorecard
+  description: Data-quality scorecard per check, source system and month.
+  columns:
+  - name: check_id
+    description: Data-quality check (Q01-Q18).
+  - name: kahn_category
+    description: 'Kahn et al. (2016) category: conformance, completeness, plausibility.'
+  - name: kahn_subcategory
+    description: Kahn subcategory (value, relational, computational, uniqueness, atemporal, temporal).
+  - name: entity
+    description: Entity the check applies to.
+  - name: rule
+    description: The check in words.
+  - name: source_system
+    description: Source system checked.
+  - name: month
+    description: First day of the month (local).
+  - name: records
+    description: Records checked.
+  - name: findings
+    description: Records failing the check.
+  - name: handled
+    description: Findings the platform resolved itself (linked, repaired, corrected, removed, mapped).
+  - name: needs_action
+    description: Findings left for a data steward (open or review).
+  - name: findings_per_1000
+    description: Findings per 1,000 records checked.
+  - name: pass_rate
+    description: Share of records passing the check.
+  data_tests:
+  - unique:
+      arguments:
+        column_name: check_id || '|' || source_system || '|' || coalesce(cast(month as varchar), '')
+- name: mart_interface_daily
+  description: Interface monitoring per link and day.
+  columns:
+  - name: channel
+    description: Interface channel (IF-01 ...).
+  - name: destination
+    description: Receiving system.
+  - name: date
+    description: Local date the messages were sent.
+  - name: messages
+    description: Messages delivered.
+  - name: accepted
+    description: Messages accepted by the receiver (AA; HTTP 201 for FHIR).
+  - name: rejected
+    description: Messages rejected (AE, AR; HTTP 422).
+  - name: resent
+    description: Messages the engine had to resend.
+  - name: delivered_after_resolution
+    description: Messages delivered after an error was resolved.
+  - name: latency_median_s
+    description: Median seconds from sending to acknowledgement.
+  - name: latency_p95_s
+    description: 95th percentile latency in seconds.
+  - name: latency_max_s
+    description: Longest latency in seconds.
+  - name: backlog_max
+    description: Most messages waiting on the link.
+  - name: r07_breaches
+    description: Messages not acknowledged within 15 minutes (rule R07).
+  data_tests:
+  - unique:
+      arguments:
+        column_name: channel || '|' || destination || '|' || date
+- name: mart_interface_incident
+  description: Interface incidents found by the rule monitor.
+  columns:
+  - name: incident_no
+    description: Incident number, in order of the first delayed message.
+    data_tests:
+    - unique
+    - not_null
+  - name: scope
+    description: Where the fault lies, from the links it touches (link, destination, channel, several channels).
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - link
+          - destination
+          - channel
+          - several channels
+  - name: channel
+    description: Interface channel, when the incident touches one channel only.
+  - name: destination
+    description: Receiving system, when the incident touches one destination only.
+  - name: links
+    description: Number of links (channel and destination) with delayed messages.
+  - name: link_list
+    description: The links with delayed messages (channel/destination).
+  - name: first_sent_local
+    description: Local send time of the first delayed message.
+  - name: last_sent_local
+    description: Local send time of the last delayed message.
+  - name: messages
+    description: Delayed messages in the incident.
+  - name: deliveries
+    description: Delayed deliveries (message and destination) in the incident.
+  - name: longest_wait_min
+    description: Longest time to acknowledgement in minutes.
+- name: mart_rule_kpi
+  description: Rule-monitor compliance per rule and month.
+  columns:
+  - name: rule_id
+    description: Rule of the monitor (R01-R07).
+  - name: entity_type
+    description: Entity whose trace the rule checks.
+  - name: rule
+    description: The rule in words.
+  - name: month
+    description: Local month of the triggering event.
+  - name: instances
+    description: Rule instances (triggering events).
+  - name: satisfied
+    description: Instances that satisfy the rule.
+  - name: violated
+    description: Instances that violate the rule.
+  - name: inconclusive
+    description: Instances whose deadline lies after the extract (not yet decidable).
+  - name: compliance_rate
+    description: satisfied / (satisfied + violated).
+  - name: robustness_p10_min
+    description: 10th percentile of the time robustness of decided instances (minutes to spare; negative = late); NULL when it is unbounded (no deadline).
+  - name: robustness_median_min
+    description: Median time robustness of decided instances in minutes; NULL when it is unbounded (no deadline).
+  data_tests:
+  - unique:
+      arguments:
+        column_name: rule_id || '|' || month

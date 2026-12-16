@@ -1,0 +1,19 @@
+# Calibration targets. Each target has a band; the validation report
+# checks the simulated hospital (full scale, analysis year 2025) against it.
+# `source` points to an entry in docs/calibration_register.md.
+targets:
+  inpatient_cases:            {band: [16000, 18500], unit: cases per year, source: C-01}
+  day_cases:                  {band: [7000, 9000], unit: cases per year, source: C-01}
+  ed_visits:                  {band: [36000, 44000], unit: visits per year, source: C-01}
+  outpatient_visits:          {band: [135000, 165000], unit: visits per year, source: C-01}
+  alos_days:                  {band: [5.0, 7.5], unit: days, source: C-02}
+  bed_occupancy:              {band: [0.70, 0.88], unit: share, source: C-03}
+  emergency_share_inpatient:  {band: [0.55, 0.80], unit: share, source: C-04}
+  ed_admission_rate:          {band: [0.18, 0.32], unit: share, source: C-04}
+  ed_median_los_hours:        {band: [2.0, 5.0], unit: hours, source: C-04}
+  or_elective_utilisation:    {band: [0.65, 0.90], unit: share, source: C-05}
+  readmission_30d:            {band: [0.06, 0.13], unit: share, source: C-06}
+  inpatient_mortality:        {band: [0.015, 0.035], unit: share, source: C-06}
+  winter_summer_ratio:        {band: [1.08, 1.35], unit: ratio, source: C-07}
+  personnel_cost_share:       {band: [0.56, 0.68], unit: share, source: C-08}
+  cost_per_inpatient_case:    {band: [5000, 7500], unit: EUR, source: C-08}

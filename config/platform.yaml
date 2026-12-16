@@ -1,0 +1,116 @@
+# Data platform of the Synthetic General Hospital (layer L4).
+#
+# The platform loads what the hospital's interfaces deliver (HL7 messages, files, the
+# FHIR export), plus database extracts of the tables that have no interface, into a
+# DuckDB warehouse and transforms them with dbt: raw -> staging -> core -> marts, with
+# data-quality checks, a patient index and a rule monitor. Values below are design
+# choices or assumptions (docs/calibration_register.md).
+
+warehouse: platform/warehouse.duckdb        # under data/<scale>/
+
+# Pseudonymisation at the boundary from staging to core (GDPR Article 4(5); EDPB
+# Guidelines 01/2025). Identifiers are replaced by a keyed hash (HMAC-SHA-256). The key
+# is read from the environment; the demo key below is used only when none is set, so
+# that every run of this synthetic model is reproducible. A real platform keeps the
+# key in a key vault, apart from the data.
+pseudonymisation:
+  key_env: HDVC_PSEUDONYM_KEY
+  demo_key: "hdvc-demo-key-synthetic-data-only"
+  length: 16                                  # hex characters kept from the HMAC
+  birth_date: year                            # dates of birth reduced to the year (D-014)
+
+# Tables without a message or file interface, read from the source database at the
+# extract date (a nightly full extract, as platforms commonly do for master data).
+database_extracts:
+  - {system: pas, table: waiting_list}
+  - {system: epr, table: triage}
+  - {system: pharmacy, table: stations}
+  - {system: pharmacy, table: drug_catalogue}
+  - {system: pharmacy, table: ward_stock_issues}
+  - {system: materials, table: item_master}
+  - {system: materials, table: implants}
+  - {system: hr, table: employees}
+  - {system: hr, table: roster_hours}
+  - {system: erp, table: cost_centres}
+  - {system: erp, table: accounts}
+  - {system: erp, table: fixed_assets}
+  - {system: erp, table: ap_invoices}
+  - {system: erp, table: budget}
+  - {system: erp, table: budget_activity}
+  - {system: facilities, table: areas}
+
+# Reference data (world/): the national SynDRG catalogue and ICD-10 labels, and the
+# hospital's own catalogues: departments, the mapping of clinical units to finance cost
+# centres, and the test, examination and procedure catalogues. Drug and material
+# catalogues and the chart of accounts come from their systems (database extracts).
+reference_data: [departments, cost_centres, drg_catalogue, diagnoses, lab_tests, imaging_exams, procedures]
+
+# FHIR resource types loaded from the Bulk Data export: the parts of the record that no
+# HL7 channel carries (diagnoses and their roles, bedside procedures, claims). The other
+# types repeat what the messages carry and are used only to reconcile counts.
+fhir_types: [Encounter, Condition, Procedure, Claim, ClaimResponse]
+
+# Data-quality thresholds.
+quality:
+  glucose_mmol_l_max: 35          # above this a "mmol/L" glucose is read as mg/dL (factor 18.016)
+  glucose_mg_per_mmol: 18.016
+  roster_usual_share: 0.25        # a cost centre an employee books in at least this share of months is usual
+  roster_min_months: 6            # the usual cost centres are judged only with this much history
+
+# Patient index (EMPI) over the registered records (those the PAS has sent an ADT
+# registration for): candidate pairs from MinHash signatures with LSH banding (Broder,
+# 1997; Leskovec, Rajaraman & Ullman, 2020), scored with the Fellegi-Sunter model
+# (1969) as parameterised in Splink: u from the register's value frequencies, m and the
+# prior by EM (Winkler, 1988), decisions on the posterior match probability. With 30 bands of 2 rows, pairs with Jaccard similarity 0.375 become
+# candidates with probability 0.99, pairs at 0.1 with probability 0.26.
+empi:
+  minhash: {permutations: 60, bands: 30, rows: 2, seed: 2025}
+  em_iterations: 100
+  insurance_no_m_agree: 0.999     # assumption: the same person's insurance number agrees unless mistyped (1 in 1,000)
+  match_probability: 0.99         # posterior probability at or above which a pair is linked
+  review_probability: 0.8         # between this and the match probability: clerical review (D-030)
+  lab_link_window_hours: 2        # an unlinked specimen may be collected up to this long outside a visit
+
+# Rule monitor: first-order past- and future-time metric temporal logic over the event
+# log, one trace per entity, evaluated offline at the extract. Syntax:
+#   G(trigger -> body); body uses O[a,b] (once in the past window), F[a,b] (eventually
+#   in the future window), Y (the previous event of the entity), first (the entity's
+#   first event), !, &, |; times in m, h or d; an open bound is written inf.
+# Each instance gets a time robustness in minutes (Donze & Maler, 2010): how far the
+# relevant event could move before the verdict changes; negative means violated.
+rules:
+  - id: R01
+    entity: encounter
+    text: Every discharge is preceded by an admission or registration of the same visit.
+    formula: "G(discharge -> O[0,inf] (admit | register))"
+  - id: R02
+    entity: lab_line
+    text: A laboratory result is never reported before its order.
+    formula: "G(result -> O[0,inf] order)"
+  - id: R03            # intra-laboratory turnaround (receipt to report; Hawkins, 2007)
+    entity: lab_specimen
+    text: An urgent (STAT) quantitative laboratory result is reported within 60 minutes of the specimen reaching the laboratory.
+    formula: "G(result_stat -> O[0,60m] received)"
+  - id: R04
+    entity: or_case
+    text: Theatre times follow in-room, incision, closure, out-of-room.
+    formula: "G((incision -> O[0,inf] patient_in) & (closure -> O[0,inf] incision) & (patient_out -> O[0,inf] closure))"
+  - id: R05
+    entity: bed
+    text: A bed is never given to a new patient before the previous one has left it.
+    formula: "G(occupy -> (Y release | first))"
+  - id: R06
+    entity: encounter
+    text: The discharge letter of an inpatient stay is signed within 7 days of discharge.
+    formula: "G(discharge_inpatient -> F[0,7d] letter_signed)"
+  - id: R07
+    entity: delivery
+    text: Every message is acknowledged by its destination within 15 minutes of being sent.
+    formula: "G(sent -> F[0,15m] acknowledged)"
+
+# Interface incidents: violations of R07 on any link that lie closer together than this
+# gap form one incident; the links it touches give its scope (link, destination, channel,
+# several channels).
+incidents:
+  gap_minutes: 30
+  min_messages: 3

@@ -1,0 +1,358 @@
+# Case mix and care pathways of the Synthetic General Hospital.
+#
+# Diagnosis codes are WHO ICD-10 three-character categories, used as identifiers only.
+# Labels are our own plain-English wording, not the official WHO titles
+# (see THIRD_PARTY_NOTICES.md). All volumes and pathway parameters are assumptions,
+# chosen so that the hospital as a whole meets the calibration targets in
+# config/calibration.yaml; see docs/calibration_register.md.
+#
+# Field guide (inpatient and day-case groups):
+#   annual            expected cases per year (before readmissions)
+#   emergency         share of cases admitted as emergencies (rest: elective)
+#   los               {median, sigma} of a log-normal total length of stay in days
+#   icu               {prob, median_days}: probability of an ICU stay and its median length
+#   procedure         {key, prob}: main procedure from catalogues.yaml and its probability
+#   age               {mean, sd, min, max} in years; female = share of female patients
+#   mortality         in-hospital death probability; readmit30 = 30-day readmission probability
+#   season            amplitude of the winter peak (0 = flat; 0.3 = +30% in mid-January)
+#   comorb            multiplier on the age-based prevalence of secondary diagnoses
+#   lab / drugs       profile names from catalogues.yaml
+#   imaging           list of {exam, prob}
+#   care              mean nursing care level (1 = low ... 4 = very high)
+#   transfer          optional {to, prob, median_days}: transfer to another ward (e.g. geriatrics)
+#   drg               {mdc, medical, surgical, split}: SynDRG base numbers (config/syndrg.yaml)
+
+inpatient:
+  # --- Cardiology (W2A) ---
+  - {key: ami, icd10: I21, label: Acute myocardial infarction, dept: CAR, annual: 520, emergency: 0.97,
+     los: {median: 4.5, sigma: 0.55}, icu: {prob: 0.405, median_days: 2.2}, procedure: {key: pci, prob: 0.82},
+     age: {mean: 68, sd: 12, min: 30, max: 98}, female: 0.32, mortality: 0.055, readmit30: 0.11, season: 0.15,
+     comorb: 1.3, lab: cardiac, drugs: [basic_med, cardiac_acs], imaging: [{exam: XR-CHEST, prob: 0.6}, {exam: US-ECHO, prob: 0.85}],
+     care: 2.2, drg: {mdc: 5, medical: 21, surgical: 11, split: true}}
+  - {key: heart_failure, icd10: I50, label: Heart failure, dept: CAR, annual: 640, emergency: 0.92,
+     los: {median: 7.0, sigma: 0.55}, icu: {prob: 0.11, median_days: 3.0}, procedure: null,
+     age: {mean: 79, sd: 9, min: 40, max: 102}, female: 0.52, mortality: 0.065, readmit30: 0.19, season: 0.25,
+     comorb: 1.6, lab: cardiac, drugs: [basic_med, heart_failure], imaging: [{exam: XR-CHEST, prob: 0.9}, {exam: US-ECHO, prob: 0.7}],
+     care: 2.7, drg: {mdc: 5, medical: 22, split: true}}
+  - {key: afib, icd10: I48, label: Atrial fibrillation and flutter, dept: CAR, annual: 400, emergency: 0.65,
+     los: {median: 2.8, sigma: 0.6}, icu: {prob: 0.037, median_days: 1.5}, procedure: {key: ablation, prob: 0.30},
+     age: {mean: 71, sd: 11, min: 25, max: 98}, female: 0.47, mortality: 0.004, readmit30: 0.07, season: 0.05,
+     comorb: 1.1, lab: cardiac, drugs: [basic_med, afib], imaging: [{exam: US-ECHO, prob: 0.8}],
+     care: 1.6, drg: {mdc: 5, medical: 23, surgical: 12, split: false}}
+  - {key: chest_pain, icd10: R07, label: Chest pain for observation, dept: CAR, annual: 360, emergency: 1.0,
+     los: {median: 1.3, sigma: 0.45}, icu: null, procedure: {key: angio, prob: 0.12},
+     age: {mean: 58, sd: 15, min: 18, max: 95}, female: 0.48, mortality: 0.0, readmit30: 0.03, season: 0.05,
+     comorb: 0.8, lab: cardiac, drugs: [basic_med], imaging: [{exam: XR-CHEST, prob: 0.7}, {exam: US-ECHO, prob: 0.4}],
+     care: 1.2, drg: {mdc: 5, medical: 24, split: false}}
+  # --- Internal medicine (W1A, W1B) ---
+  - {key: pneumonia, icd10: J18, label: Pneumonia, dept: INT, annual: 880, emergency: 0.97,
+     los: {median: 6.2, sigma: 0.55}, icu: {prob: 0.147, median_days: 4.5}, procedure: null,
+     age: {mean: 74, sd: 14, min: 18, max: 102}, female: 0.45, mortality: 0.085, readmit30: 0.14, season: 0.45,
+     comorb: 1.4, lab: sepsis_light, drugs: [basic_med, pneumonia], imaging: [{exam: XR-CHEST, prob: 0.97}, {exam: CT-CHEST, prob: 0.12}],
+     care: 2.6, drg: {mdc: 4, medical: 21, split: true}}
+  - {key: copd, icd10: J44, label: COPD with acute exacerbation, dept: INT, annual: 470, emergency: 0.95,
+     los: {median: 6.5, sigma: 0.5}, icu: {prob: 0.11, median_days: 4.5}, procedure: null,
+     age: {mean: 71, sd: 10, min: 40, max: 98}, female: 0.45, mortality: 0.035, readmit30: 0.19, season: 0.35,
+     comorb: 1.3, lab: basic, drugs: [basic_med, copd], imaging: [{exam: XR-CHEST, prob: 0.9}],
+     care: 2.4, drg: {mdc: 4, medical: 22, split: true}}
+  - {key: sepsis, icd10: A41, label: Sepsis, dept: INT, annual: 300, emergency: 1.0,
+     los: {median: 8.5, sigma: 0.6}, icu: {prob: 0.589, median_days: 5.2}, procedure: null,
+     age: {mean: 73, sd: 13, min: 18, max: 100}, female: 0.44, mortality: 0.17, readmit30: 0.14, season: 0.2,
+     comorb: 1.7, lab: sepsis, drugs: [basic_med, sepsis], imaging: [{exam: XR-CHEST, prob: 0.9}, {exam: CT-ABD, prob: 0.3}, {exam: US-ABD, prob: 0.35}],
+     care: 3.2, drg: {mdc: 18, medical: 21, split: true}}
+  - {key: uti, icd10: N39, label: Urinary tract infection, dept: INT, annual: 420, emergency: 0.95,
+     los: {median: 4.8, sigma: 0.5}, icu: null, procedure: null,
+     age: {mean: 77, sd: 13, min: 18, max: 102}, female: 0.66, mortality: 0.02, readmit30: 0.12, season: 0.1,
+     comorb: 1.2, lab: basic, drugs: [basic_med, uti], imaging: [{exam: US-RENAL, prob: 0.3}],
+     care: 2.5, drg: {mdc: 11, medical: 23, split: true}}
+  - {key: diabetes, icd10: E11, label: Type 2 diabetes with acute complication, dept: INT, annual: 220, emergency: 0.8,
+     los: {median: 5.5, sigma: 0.55}, icu: {prob: 0.074, median_days: 2.2}, procedure: null,
+     age: {mean: 66, sd: 15, min: 18, max: 98}, female: 0.45, mortality: 0.01, readmit30: 0.12, season: 0.0,
+     comorb: 1.2, lab: diabetes, drugs: [basic_med, diabetes], imaging: [],
+     care: 2.0, drg: {mdc: 10, medical: 21, split: true}}
+  - {key: aki, icd10: N17, label: Acute kidney injury, dept: INT, annual: 260, emergency: 0.9,
+     los: {median: 7.5, sigma: 0.55}, icu: {prob: 0.147, median_days: 3.8}, procedure: null,
+     age: {mean: 76, sd: 11, min: 25, max: 100}, female: 0.45, mortality: 0.075, readmit30: 0.16, season: 0.1,
+     comorb: 1.6, lab: renal, drugs: [basic_med], imaging: [{exam: US-RENAL, prob: 0.8}],
+     care: 2.6, drg: {mdc: 11, medical: 24, split: true}}
+  - {key: dehydration, icd10: E86, label: Volume depletion, dept: INT, annual: 200, emergency: 1.0,
+     los: {median: 4.0, sigma: 0.5}, icu: null, procedure: null,
+     age: {mean: 82, sd: 9, min: 30, max: 104}, female: 0.6, mortality: 0.02, readmit30: 0.10, season: -0.15,
+     comorb: 1.3, lab: basic, drugs: [basic_med], imaging: [],
+     care: 2.8, drg: {mdc: 10, medical: 22, split: true}}
+  - {key: syncope, icd10: R55, label: Syncope and collapse, dept: INT, annual: 250, emergency: 1.0,
+     los: {median: 2.5, sigma: 0.5}, icu: null, procedure: null,
+     age: {mean: 66, sd: 18, min: 16, max: 100}, female: 0.52, mortality: 0.003, readmit30: 0.05, season: 0.0,
+     comorb: 1.0, lab: basic, drugs: [basic_med], imaging: [{exam: CT-HEAD, prob: 0.35}, {exam: US-ECHO, prob: 0.4}],
+     care: 1.6, drg: {mdc: 5, medical: 25, split: false}}
+  # --- Gastroenterology (W2B) ---
+  - {key: gi_bleed, icd10: K92, label: Gastrointestinal bleeding, dept: GAS, annual: 360, emergency: 0.95,
+     los: {median: 5.2, sigma: 0.55}, icu: {prob: 0.147, median_days: 2.2}, procedure: {key: ogd, prob: 0.9},
+     age: {mean: 70, sd: 14, min: 18, max: 100}, female: 0.42, mortality: 0.05, readmit30: 0.12, season: 0.0,
+     comorb: 1.4, lab: gi_bleed, drugs: [basic_med, gi_bleed], imaging: [{exam: CT-ABD, prob: 0.15}],
+     care: 2.3, drg: {mdc: 6, medical: 31, split: true}}
+  - {key: pancreatitis, icd10: K85, label: Acute pancreatitis, dept: GAS, annual: 220, emergency: 1.0,
+     los: {median: 7.0, sigma: 0.55}, icu: {prob: 0.147, median_days: 4.5}, procedure: null,
+     age: {mean: 58, sd: 16, min: 18, max: 95}, female: 0.4, mortality: 0.03, readmit30: 0.13, season: 0.0,
+     comorb: 1.1, lab: pancreas, drugs: [basic_med, analgesia], imaging: [{exam: US-ABD, prob: 0.9}, {exam: CT-ABD, prob: 0.4}],
+     care: 2.2, drg: {mdc: 7, medical: 21, split: true}}
+  - {key: alcoholic_liver, icd10: K70, label: Alcoholic liver disease, dept: GAS, annual: 180, emergency: 0.9,
+     los: {median: 8.5, sigma: 0.55}, icu: {prob: 0.11, median_days: 3.8}, procedure: {key: ogd, prob: 0.4},
+     age: {mean: 59, sd: 11, min: 25, max: 90}, female: 0.3, mortality: 0.08, readmit30: 0.24, season: 0.0,
+     comorb: 1.3, lab: liver, drugs: [basic_med, liver], imaging: [{exam: US-ABD, prob: 0.95}],
+     care: 2.6, drg: {mdc: 7, medical: 22, split: true}}
+  - {key: gastroenteritis, icd10: A09, label: Infectious gastroenteritis and colitis, dept: GAS, annual: 320, emergency: 0.97,
+     los: {median: 3.2, sigma: 0.5}, icu: null, procedure: null,
+     age: {mean: 62, sd: 22, min: 16, max: 100}, female: 0.55, mortality: 0.006, readmit30: 0.06, season: 0.3,
+     comorb: 1.0, lab: basic, drugs: [basic_med], imaging: [{exam: US-ABD, prob: 0.3}],
+     care: 2.0, drg: {mdc: 6, medical: 33, split: true}}
+  - {key: cholangitis, icd10: K83, label: Cholangitis and bile duct obstruction, dept: GAS, annual: 120, emergency: 0.85,
+     los: {median: 6.5, sigma: 0.5}, icu: {prob: 0.11, median_days: 3.0}, procedure: {key: ercp, prob: 0.85},
+     age: {mean: 72, sd: 13, min: 25, max: 100}, female: 0.5, mortality: 0.03, readmit30: 0.12, season: 0.0,
+     comorb: 1.3, lab: liver, drugs: [basic_med, sepsis_light], imaging: [{exam: US-ABD, prob: 0.95}, {exam: CT-ABD, prob: 0.3}],
+     care: 2.3, drg: {mdc: 7, medical: 23, surgical: 11, split: true}}
+  # --- Neurology (W3A) ---
+  - {key: stroke, icd10: I63, label: Ischaemic stroke, dept: NEU, annual: 620, emergency: 1.0,
+     los: {median: 8.0, sigma: 0.55}, icu: {prob: 0.129, median_days: 3.0}, procedure: {key: thrombolysis, prob: 0.15},
+     age: {mean: 74, sd: 12, min: 25, max: 102}, female: 0.48, mortality: 0.075, readmit30: 0.08, season: 0.1,
+     comorb: 1.4, lab: stroke, drugs: [basic_med, stroke], imaging: [{exam: CT-HEAD, prob: 1.0}, {exam: CT-ANGIO, prob: 0.6}, {exam: MR-HEAD, prob: 0.5}, {exam: US-DOPPLER, prob: 0.8}],
+     care: 2.9, transfer: {to: W3B, prob: 0.12, median_days: 12}, drg: {mdc: 1, medical: 21, split: true}}
+  - {key: tia, icd10: G45, label: Transient ischaemic attack, dept: NEU, annual: 300, emergency: 1.0,
+     los: {median: 3.0, sigma: 0.45}, icu: null, procedure: null,
+     age: {mean: 70, sd: 13, min: 25, max: 100}, female: 0.5, mortality: 0.0, readmit30: 0.05, season: 0.0,
+     comorb: 1.2, lab: stroke, drugs: [basic_med, stroke_secondary], imaging: [{exam: CT-HEAD, prob: 1.0}, {exam: MR-HEAD, prob: 0.6}, {exam: US-DOPPLER, prob: 0.9}],
+     care: 1.6, drg: {mdc: 1, medical: 22, split: false}}
+  - {key: epilepsy, icd10: G40, label: Epileptic seizure, dept: NEU, annual: 220, emergency: 0.85,
+     los: {median: 3.8, sigma: 0.55}, icu: {prob: 0.074, median_days: 2.2}, procedure: null,
+     age: {mean: 50, sd: 22, min: 16, max: 98}, female: 0.45, mortality: 0.005, readmit30: 0.08, season: 0.0,
+     comorb: 0.9, lab: neuro, drugs: [basic_med, seizure], imaging: [{exam: CT-HEAD, prob: 0.6}, {exam: MR-HEAD, prob: 0.5}],
+     care: 1.9, drg: {mdc: 1, medical: 23, split: true}}
+  - {key: ich, icd10: I61, label: Intracerebral haemorrhage, dept: NEU, annual: 90, emergency: 1.0,
+     los: {median: 10.5, sigma: 0.6}, icu: {prob: 0.6, median_days: 4.5}, procedure: null,
+     age: {mean: 72, sd: 13, min: 25, max: 100}, female: 0.45, mortality: 0.25, readmit30: 0.07, season: 0.05,
+     comorb: 1.4, lab: stroke, drugs: [basic_med], imaging: [{exam: CT-HEAD, prob: 1.0}, {exam: CT-ANGIO, prob: 0.7}],
+     care: 3.4, transfer: {to: W3B, prob: 0.15, median_days: 14}, drg: {mdc: 1, medical: 24, split: true}}
+  # --- Geriatrics (W3B) ---
+  - {key: delirium, icd10: F05, label: Delirium, dept: GER, annual: 220, emergency: 0.95,
+     los: {median: 11.5, sigma: 0.45}, icu: null, procedure: null,
+     age: {mean: 84, sd: 6, min: 65, max: 104}, female: 0.6, mortality: 0.06, readmit30: 0.12, season: 0.1,
+     comorb: 1.8, lab: geriatric, drugs: [basic_med, delirium], imaging: [{exam: CT-HEAD, prob: 0.5}],
+     care: 3.3, drg: {mdc: 23, medical: 21, split: true}}
+  - {key: frailty, icd10: R54, label: Age-related frailty and falls, dept: GER, annual: 180, emergency: 0.85,
+     los: {median: 12.5, sigma: 0.45}, icu: null, procedure: null,
+     age: {mean: 85, sd: 6, min: 65, max: 104}, female: 0.66, mortality: 0.04, readmit30: 0.13, season: 0.1,
+     comorb: 1.8, lab: geriatric, drugs: [basic_med], imaging: [{exam: XR-CHEST, prob: 0.4}, {exam: XR-PELVIS, prob: 0.3}],
+     care: 3.1, drg: {mdc: 23, medical: 22, split: true}}
+  - {key: parkinson, icd10: G20, label: Parkinson disease, dept: GER, annual: 120, emergency: 0.6,
+     los: {median: 12.0, sigma: 0.4}, icu: null, procedure: null,
+     age: {mean: 78, sd: 8, min: 50, max: 100}, female: 0.42, mortality: 0.02, readmit30: 0.10, season: 0.0,
+     comorb: 1.4, lab: geriatric, drugs: [basic_med, parkinson], imaging: [],
+     care: 3.0, drg: {mdc: 1, medical: 25, split: true}}
+  # --- General and visceral surgery (W4A) ---
+  - {key: appendicitis, icd10: K35, label: Acute appendicitis, dept: SUR, annual: 300, emergency: 1.0,
+     los: {median: 2.8, sigma: 0.45}, icu: {prob: 0.018, median_days: 1.5}, procedure: {key: lap_appendectomy, prob: 0.95},
+     age: {mean: 33, sd: 17, min: 16, max: 90}, female: 0.48, mortality: 0.001, readmit30: 0.05, season: 0.0,
+     comorb: 0.5, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: US-ABD, prob: 0.85}, {exam: CT-ABD, prob: 0.3}],
+     care: 1.6, drg: {mdc: 6, medical: 34, surgical: 12, split: true}}
+  - {key: cholelithiasis, icd10: K80, label: Gallstone disease, dept: SUR, annual: 500, emergency: 0.35,
+     los: {median: 3.0, sigma: 0.5}, icu: {prob: 0.018, median_days: 1.5}, procedure: {key: lap_cholecystectomy, prob: 0.9},
+     age: {mean: 55, sd: 16, min: 18, max: 95}, female: 0.65, mortality: 0.002, readmit30: 0.05, season: 0.0,
+     comorb: 0.9, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: US-ABD, prob: 0.95}],
+     care: 1.6, drg: {mdc: 7, medical: 24, surgical: 12, split: true}}
+  - {key: inguinal_hernia, icd10: K40, label: Inguinal hernia (inpatient repair), dept: SUR, annual: 260, emergency: 0.1,
+     los: {median: 1.8, sigma: 0.4}, icu: null, procedure: {key: hernia_repair, prob: 1.0},
+     age: {mean: 60, sd: 15, min: 18, max: 95}, female: 0.12, mortality: 0.0, readmit30: 0.03, season: 0.0,
+     comorb: 1.0, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [],
+     care: 1.4, drg: {mdc: 6, medical: 35, surgical: 13, split: false}}
+  - {key: colorectal_cancer, icd10: C18, label: Malignant neoplasm of colon, dept: SUR, annual: 180, emergency: 0.15,
+     los: {median: 10.0, sigma: 0.45}, icu: {prob: 0.46, median_days: 2.2}, procedure: {key: colectomy, prob: 0.95},
+     age: {mean: 70, sd: 11, min: 30, max: 98}, female: 0.45, mortality: 0.035, readmit30: 0.12, season: 0.0,
+     comorb: 1.3, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: CT-ABD, prob: 0.8}, {exam: CT-CHEST, prob: 0.6}],
+     care: 2.5, drg: {mdc: 6, medical: 36, surgical: 14, split: true}}
+  - {key: bowel_obstruction, icd10: K56, label: Intestinal obstruction, dept: SUR, annual: 180, emergency: 1.0,
+     los: {median: 7.5, sigma: 0.55}, icu: {prob: 0.184, median_days: 3.0}, procedure: {key: laparotomy, prob: 0.4},
+     age: {mean: 70, sd: 14, min: 18, max: 100}, female: 0.52, mortality: 0.05, readmit30: 0.12, season: 0.0,
+     comorb: 1.3, lab: basic, drugs: [basic_med, analgesia], imaging: [{exam: CT-ABD, prob: 0.9}, {exam: XR-CHEST, prob: 0.5}],
+     care: 2.5, drg: {mdc: 6, medical: 37, surgical: 15, split: true}}
+  - {key: diverticulitis, icd10: K57, label: Diverticular disease of intestine, dept: SUR, annual: 200, emergency: 0.85,
+     los: {median: 6.0, sigma: 0.5}, icu: {prob: 0.074, median_days: 2.2}, procedure: {key: sigmoid_resection, prob: 0.2},
+     age: {mean: 64, sd: 13, min: 25, max: 98}, female: 0.55, mortality: 0.01, readmit30: 0.10, season: 0.0,
+     comorb: 1.1, lab: basic, drugs: [basic_med, pneumonia], imaging: [{exam: CT-ABD, prob: 0.85}],
+     care: 2.0, drg: {mdc: 6, medical: 38, surgical: 16, split: true}}
+  - {key: cellulitis, icd10: L03, label: Cellulitis and soft-tissue infection, dept: SUR, annual: 200, emergency: 0.9,
+     los: {median: 5.5, sigma: 0.55}, icu: null, procedure: {key: debridement, prob: 0.3},
+     age: {mean: 60, sd: 18, min: 16, max: 100}, female: 0.42, mortality: 0.01, readmit30: 0.09, season: -0.05,
+     comorb: 1.2, lab: basic, drugs: [basic_med, uti], imaging: [{exam: US-DOPPLER, prob: 0.2}],
+     care: 2.0, drg: {mdc: 9, medical: 21, surgical: 11, split: true}}
+  - {key: goitre, icd10: E04, label: Non-toxic goitre (thyroidectomy), dept: SUR, annual: 150, emergency: 0.0,
+     los: {median: 2.8, sigma: 0.35}, icu: null, procedure: {key: thyroidectomy, prob: 1.0},
+     age: {mean: 52, sd: 14, min: 18, max: 90}, female: 0.75, mortality: 0.0, readmit30: 0.03, season: 0.0,
+     comorb: 0.8, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: US-THYROID, prob: 1.0}],
+     care: 1.5, drg: {mdc: 10, medical: 23, surgical: 11, split: false}}
+  # --- Orthopaedics and trauma (W4B) ---
+  - {key: hip_fracture, icd10: S72, label: Fracture of femur, dept: ORT, annual: 330, emergency: 1.0,
+     los: {median: 9.5, sigma: 0.45}, icu: {prob: 0.11, median_days: 2.2}, procedure: {key: hip_fracture_surgery, prob: 0.95},
+     age: {mean: 82, sd: 8, min: 40, max: 104}, female: 0.72, mortality: 0.05, readmit30: 0.12, season: 0.1,
+     comorb: 1.7, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis, ortho], imaging: [{exam: XR-PELVIS, prob: 1.0}, {exam: XR-CHEST, prob: 0.8}, {exam: CT-HEAD, prob: 0.1}],
+     care: 3.0, transfer: {to: W3B, prob: 0.30, median_days: 12}, drg: {mdc: 8, medical: 31, surgical: 11, split: true}}
+  - {key: hip_arthrosis, icd10: M16, label: Osteoarthritis of hip (total hip replacement), dept: ORT, annual: 460, emergency: 0.0,
+     los: {median: 5.5, sigma: 0.35}, icu: {prob: 0.018, median_days: 1.5}, procedure: {key: tha, prob: 1.0},
+     age: {mean: 69, sd: 10, min: 35, max: 95}, female: 0.6, mortality: 0.001, readmit30: 0.04, season: 0.0,
+     comorb: 1.0, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis, ortho], imaging: [{exam: XR-PELVIS, prob: 1.0}],
+     care: 1.9, drg: {mdc: 8, medical: 32, surgical: 12, split: true}}
+  - {key: knee_arthrosis, icd10: M17, label: Osteoarthritis of knee (total knee replacement), dept: ORT, annual: 480, emergency: 0.0,
+     los: {median: 5.5, sigma: 0.35}, icu: {prob: 0.018, median_days: 1.5}, procedure: {key: tka, prob: 1.0},
+     age: {mean: 68, sd: 9, min: 40, max: 95}, female: 0.62, mortality: 0.001, readmit30: 0.04, season: 0.0,
+     comorb: 1.0, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis, ortho], imaging: [{exam: XR-EXT, prob: 1.0}],
+     care: 1.9, drg: {mdc: 8, medical: 33, surgical: 13, split: true}}
+  - {key: forearm_fracture, icd10: S52, label: Fracture of forearm, dept: ORT, annual: 160, emergency: 1.0,
+     los: {median: 2.5, sigma: 0.45}, icu: null, procedure: {key: orif_forearm, prob: 0.8},
+     age: {mean: 52, sd: 24, min: 16, max: 100}, female: 0.6, mortality: 0.0, readmit30: 0.03, season: 0.2,
+     comorb: 0.8, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: XR-EXT, prob: 1.0}],
+     care: 1.4, drg: {mdc: 8, medical: 34, surgical: 14, split: false}}
+  - {key: ankle_fracture, icd10: S82, label: Fracture of lower leg and ankle, dept: ORT, annual: 180, emergency: 1.0,
+     los: {median: 4.5, sigma: 0.5}, icu: null, procedure: {key: orif_ankle, prob: 0.85},
+     age: {mean: 48, sd: 19, min: 16, max: 98}, female: 0.55, mortality: 0.0, readmit30: 0.04, season: 0.15,
+     comorb: 0.8, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis, ortho], imaging: [{exam: XR-EXT, prob: 1.0}, {exam: CT-EXT, prob: 0.3}],
+     care: 1.7, drg: {mdc: 8, medical: 35, surgical: 15, split: false}}
+  - {key: disc_disorder, icd10: M51, label: Intervertebral disc disorder, dept: ORT, annual: 200, emergency: 0.2,
+     los: {median: 4.5, sigma: 0.45}, icu: null, procedure: {key: discectomy, prob: 0.6},
+     age: {mean: 52, sd: 13, min: 20, max: 90}, female: 0.48, mortality: 0.0, readmit30: 0.05, season: 0.0,
+     comorb: 0.9, lab: preop, drugs: [basic_med, analgesia], imaging: [{exam: MR-SPINE, prob: 0.95}],
+     care: 1.6, drg: {mdc: 8, medical: 36, surgical: 16, split: false}}
+  # --- Urology (W5A) ---
+  - {key: kidney_stones, icd10: N20, label: Kidney and ureter stones, dept: URO, annual: 460, emergency: 0.7,
+     los: {median: 2.3, sigma: 0.5}, icu: null, procedure: {key: ureteroscopy, prob: 0.7},
+     age: {mean: 50, sd: 15, min: 18, max: 92}, female: 0.35, mortality: 0.0, readmit30: 0.06, season: -0.1,
+     comorb: 0.8, lab: basic, drugs: [basic_med, analgesia], imaging: [{exam: CT-ABD, prob: 0.85}, {exam: US-RENAL, prob: 0.6}],
+     care: 1.4, drg: {mdc: 11, medical: 25, surgical: 11, split: false}}
+  - {key: bph, icd10: N40, label: Benign prostatic hyperplasia (TURP), dept: URO, annual: 300, emergency: 0.0,
+     los: {median: 3.8, sigma: 0.35}, icu: null, procedure: {key: turp, prob: 1.0},
+     age: {mean: 70, sd: 8, min: 45, max: 95}, female: 0.0, mortality: 0.001, readmit30: 0.05, season: 0.0,
+     comorb: 1.1, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: US-RENAL, prob: 0.8}],
+     care: 1.6, drg: {mdc: 12, medical: 21, surgical: 11, split: false}}
+  - {key: bladder_cancer, icd10: C67, label: Malignant neoplasm of bladder (TURBT), dept: URO, annual: 280, emergency: 0.0,
+     los: {median: 3.0, sigma: 0.4}, icu: null, procedure: {key: turbt, prob: 1.0},
+     age: {mean: 72, sd: 10, min: 40, max: 98}, female: 0.25, mortality: 0.002, readmit30: 0.06, season: 0.0,
+     comorb: 1.2, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: CT-ABD, prob: 0.5}],
+     care: 1.6, drg: {mdc: 11, medical: 26, surgical: 12, split: false}}
+  - {key: prostate_cancer, icd10: C61, label: Malignant neoplasm of prostate (prostatectomy), dept: URO, annual: 170, emergency: 0.0,
+     los: {median: 6.0, sigma: 0.35}, icu: {prob: 0.074, median_days: 1.5}, procedure: {key: prostatectomy, prob: 1.0},
+     age: {mean: 65, sd: 7, min: 45, max: 85}, female: 0.0, mortality: 0.001, readmit30: 0.06, season: 0.0,
+     comorb: 1.0, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: MR-PELVIS, prob: 0.7}],
+     care: 1.8, drg: {mdc: 12, medical: 22, surgical: 12, split: false}}
+  - {key: pyelonephritis, icd10: N10, label: Acute pyelonephritis, dept: URO, annual: 220, emergency: 1.0,
+     los: {median: 4.8, sigma: 0.5}, icu: null, procedure: null,
+     age: {mean: 50, sd: 22, min: 16, max: 98}, female: 0.7, mortality: 0.005, readmit30: 0.08, season: 0.05,
+     comorb: 0.9, lab: basic, drugs: [basic_med, uti], imaging: [{exam: US-RENAL, prob: 0.95}],
+     care: 1.8, drg: {mdc: 11, medical: 27, split: true}}
+  # --- Obstetrics and gynaecology (W5B, delivery suite) ---
+  - {key: normal_delivery, icd10: O80, label: Spontaneous vaginal delivery, dept: OBG, annual: 1300, emergency: 1.0,
+     los: {median: 2.4, sigma: 0.35}, icu: null, procedure: {key: vaginal_delivery, prob: 1.0},
+     age: {mean: 31, sd: 5, min: 17, max: 46}, female: 1.0, mortality: 0.0, readmit30: 0.02, season: 0.0,
+     comorb: 0.3, lab: obstetric, drugs: [obstetric], imaging: [{exam: US-OBST, prob: 0.6}],
+     care: 1.5, maternity: true, drg: {mdc: 14, medical: 21, split: false}}
+  - {key: caesarean, icd10: O82, label: Delivery by caesarean section, dept: OBG, annual: 420, emergency: 0.6,
+     los: {median: 3.8, sigma: 0.3}, icu: {prob: 0.018, median_days: 1.5}, procedure: {key: caesarean_section, prob: 1.0},
+     age: {mean: 32, sd: 5, min: 17, max: 47}, female: 1.0, mortality: 0.0, readmit30: 0.03, season: 0.0,
+     comorb: 0.4, lab: obstetric, drugs: [obstetric, surgical_prophylaxis, analgesia], imaging: [{exam: US-OBST, prob: 0.8}],
+     care: 1.9, maternity: true, drg: {mdc: 14, medical: 22, surgical: 11, split: false}}
+  - {key: leiomyoma, icd10: D25, label: Uterine leiomyoma (hysterectomy), dept: OBG, annual: 200, emergency: 0.0,
+     los: {median: 3.2, sigma: 0.35}, icu: null, procedure: {key: hysterectomy, prob: 1.0},
+     age: {mean: 46, sd: 7, min: 28, max: 75}, female: 1.0, mortality: 0.0, readmit30: 0.04, season: 0.0,
+     comorb: 0.7, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: US-PELVIS, prob: 1.0}],
+     care: 1.6, drg: {mdc: 13, medical: 21, surgical: 11, split: false}}
+  - {key: breast_cancer, icd10: C50, label: Malignant neoplasm of breast (surgery), dept: OBG, annual: 220, emergency: 0.0,
+     los: {median: 2.8, sigma: 0.35}, icu: null, procedure: {key: breast_surgery, prob: 1.0},
+     age: {mean: 60, sd: 12, min: 28, max: 92}, female: 0.99, mortality: 0.0, readmit30: 0.04, season: 0.0,
+     comorb: 0.8, lab: preop, drugs: [basic_med, analgesia, surgical_prophylaxis], imaging: [{exam: US-BREAST, prob: 0.6}],
+     care: 1.5, drg: {mdc: 9, medical: 22, surgical: 12, split: false}}
+  # --- Paediatrics (W6A) ---
+  - {key: bronchiolitis, icd10: J21, label: Acute bronchiolitis, dept: PAE, annual: 360, emergency: 1.0,
+     los: {median: 3.5, sigma: 0.45}, icu: {prob: 0.037, median_days: 3.0}, procedure: null,
+     age: {mean: 0.5, sd: 0.35, min: 0.02, max: 2}, female: 0.45, mortality: 0.0, readmit30: 0.05, season: 0.85,
+     comorb: 0.1, lab: paed, drugs: [paed_resp], imaging: [{exam: XR-CHEST, prob: 0.3}],
+     care: 2.4, drg: {mdc: 4, medical: 23, split: false}}
+  - {key: gastroenteritis_child, icd10: A08, label: Viral gastroenteritis in a child, dept: PAE, annual: 300, emergency: 1.0,
+     los: {median: 2.3, sigma: 0.45}, icu: null, procedure: null,
+     age: {mean: 3, sd: 2.5, min: 0.1, max: 15}, female: 0.47, mortality: 0.0, readmit30: 0.03, season: 0.4,
+     comorb: 0.1, lab: paed, drugs: [paed_basic], imaging: [],
+     care: 1.9, drg: {mdc: 6, medical: 39, split: false}}
+  - {key: pneumonia_child, icd10: J18, label: Pneumonia in a child, dept: PAE, annual: 260, emergency: 1.0,
+     los: {median: 3.8, sigma: 0.45}, icu: {prob: 0.037, median_days: 3.0}, procedure: null,
+     age: {mean: 4, sd: 3.5, min: 0.2, max: 15}, female: 0.46, mortality: 0.0, readmit30: 0.04, season: 0.5,
+     comorb: 0.1, lab: paed, drugs: [paed_basic, pneumonia], imaging: [{exam: XR-CHEST, prob: 0.9}],
+     care: 2.1, drg: {mdc: 4, medical: 24, split: false}}
+  - {key: asthma, icd10: J45, label: Asthma attack, dept: PAE, annual: 200, emergency: 1.0,
+     los: {median: 2.3, sigma: 0.45}, icu: {prob: 0.037, median_days: 1.5}, procedure: null,
+     age: {mean: 7, sd: 4, min: 2, max: 15}, female: 0.4, mortality: 0.0, readmit30: 0.05, season: 0.3,
+     comorb: 0.1, lab: paed, drugs: [paed_resp], imaging: [{exam: XR-CHEST, prob: 0.3}],
+     care: 1.8, drg: {mdc: 4, medical: 25, split: false}}
+  - {key: febrile_seizure, icd10: R56, label: Febrile seizure, dept: PAE, annual: 160, emergency: 1.0,
+     los: {median: 1.5, sigma: 0.4}, icu: null, procedure: null,
+     age: {mean: 2, sd: 1, min: 0.5, max: 5}, female: 0.45, mortality: 0.0, readmit30: 0.02, season: 0.3,
+     comorb: 0.1, lab: paed, drugs: [paed_basic], imaging: [],
+     care: 1.6, drg: {mdc: 1, medical: 26, split: false}}
+
+# Day cases: admitted and discharged the same day, mainly in the Day Care Unit.
+daycase:
+  - {key: colonoscopy_polyp, icd10: D12, label: Benign neoplasm of colon (colonoscopy), dept: GAS, annual: 1800,
+     procedure: {key: colonoscopy_polypectomy, prob: 1.0}, age: {mean: 63, sd: 11, min: 35, max: 92}, female: 0.48,
+     lab: none, drugs: [sedation], drg: {mdc: 6, medical: 40, split: false}}
+  - {key: gastroscopy, icd10: K21, label: Gastro-oesophageal reflux disease (gastroscopy), dept: GAS, annual: 1200,
+     procedure: {key: ogd, prob: 1.0}, age: {mean: 55, sd: 15, min: 18, max: 92}, female: 0.52,
+     lab: none, drugs: [sedation], drg: {mdc: 6, medical: 41, split: false}}
+  - {key: hernia_daycase, icd10: K40, label: Inguinal hernia (day surgery), dept: SUR, annual: 480,
+     procedure: {key: hernia_repair, prob: 1.0}, age: {mean: 52, sd: 15, min: 18, max: 88}, female: 0.1,
+     lab: preop, drugs: [surgical_prophylaxis, analgesia], drg: {mdc: 6, medical: 35, surgical: 13, split: false}}
+  - {key: knee_arthroscopy, icd10: M23, label: Internal derangement of knee (arthroscopy), dept: ORT, annual: 480,
+     procedure: {key: arthroscopy, prob: 1.0}, age: {mean: 42, sd: 14, min: 16, max: 80}, female: 0.4,
+     lab: none, drugs: [analgesia], drg: {mdc: 8, medical: 37, surgical: 17, split: false}}
+  - {key: carpal_tunnel, icd10: G56, label: Carpal tunnel syndrome, dept: ORT, annual: 520,
+     procedure: {key: carpal_tunnel_release, prob: 1.0}, age: {mean: 56, sd: 13, min: 20, max: 90}, female: 0.7,
+     lab: none, drugs: [local_anaesthesia], drg: {mdc: 1, medical: 27, surgical: 11, split: false}}
+  - {key: cystoscopy, icd10: N32, label: Bladder disorder (cystoscopy), dept: URO, annual: 600,
+     procedure: {key: cystoscopy, prob: 1.0}, age: {mean: 66, sd: 12, min: 25, max: 95}, female: 0.35,
+     lab: none, drugs: [local_anaesthesia], drg: {mdc: 11, medical: 28, split: false}}
+  - {key: chemotherapy, icd10: Z51, label: Chemotherapy session, dept: INT, annual: 2000,
+     procedure: {key: chemotherapy_session, prob: 1.0}, age: {mean: 64, sd: 11, min: 25, max: 90}, female: 0.52,
+     lab: basic, drugs: [oncology_day], repeat_patients: 6.0, drg: {mdc: 17, medical: 21, split: false}}
+  - {key: coronary_angiography, icd10: I25, label: Chronic ischaemic heart disease (angiography), dept: CAR, annual: 700,
+     procedure: {key: angio, prob: 1.0}, age: {mean: 67, sd: 10, min: 35, max: 92}, female: 0.32,
+     lab: cardiac_light, drugs: [cardiac_daycase], drg: {mdc: 5, medical: 26, split: false}}
+  - {key: miscarriage, icd10: O02, label: Missed miscarriage (curettage), dept: OBG, annual: 300,
+     procedure: {key: curettage, prob: 1.0}, age: {mean: 32, sd: 6, min: 17, max: 47}, female: 1.0,
+     lab: obstetric, drugs: [sedation], drg: {mdc: 14, medical: 23, surgical: 12, split: false}}
+
+# Emergency Department visits that end with discharge home (no admission).
+# `share` is the share of all such visits; times are ED treatment minutes after triage.
+ed_only:
+  - {key: ankle_sprain, icd10: S93, label: Sprain of ankle, share: 0.10, minutes: 95, imaging: [{exam: XR-EXT, prob: 0.7}], lab: 0.02, age: {mean: 32, sd: 16, min: 5, max: 90}, female: 0.5}
+  - {key: hand_injury, icd10: S61, label: Open wound of wrist and hand, share: 0.09, minutes: 85, imaging: [{exam: XR-EXT, prob: 0.4}], lab: 0.02, age: {mean: 38, sd: 18, min: 3, max: 90}, female: 0.35}
+  - {key: head_injury, icd10: S00, label: Superficial injury of head, share: 0.08, minutes: 120, imaging: [{exam: CT-HEAD, prob: 0.35}], lab: 0.1, age: {mean: 45, sd: 28, min: 1, max: 100}, female: 0.45}
+  - {key: knee_contusion, icd10: S80, label: Superficial injury of lower leg, share: 0.06, minutes: 90, imaging: [{exam: XR-EXT, prob: 0.6}], lab: 0.02, age: {mean: 40, sd: 22, min: 3, max: 95}, female: 0.45}
+  - {key: chest_pain_ed, icd10: R07, label: Chest pain, share: 0.09, minutes: 210, imaging: [{exam: XR-CHEST, prob: 0.5}], lab: 0.95, age: {mean: 52, sd: 16, min: 16, max: 95}, female: 0.5}
+  - {key: abdominal_pain, icd10: R10, label: Abdominal and pelvic pain, share: 0.11, minutes: 200, imaging: [{exam: US-ABD, prob: 0.35}, {exam: CT-ABD, prob: 0.15}], lab: 0.85, age: {mean: 42, sd: 20, min: 3, max: 95}, female: 0.6}
+  - {key: headache, icd10: R51, label: Headache, share: 0.05, minutes: 150, imaging: [{exam: CT-HEAD, prob: 0.25}], lab: 0.5, age: {mean: 40, sd: 16, min: 8, max: 90}, female: 0.62}
+  - {key: uri, icd10: J06, label: Acute upper respiratory infection, share: 0.07, minutes: 70, imaging: [{exam: XR-CHEST, prob: 0.1}], lab: 0.2, age: {mean: 24, sd: 22, min: 0.2, max: 90}, female: 0.5}
+  - {key: back_pain, icd10: M54, label: Back pain, share: 0.06, minutes: 110, imaging: [{exam: XR-SPINE, prob: 0.2}], lab: 0.15, age: {mean: 47, sd: 16, min: 16, max: 92}, female: 0.5}
+  - {key: dizziness, icd10: R42, label: Dizziness, share: 0.04, minutes: 160, imaging: [{exam: CT-HEAD, prob: 0.2}], lab: 0.7, age: {mean: 58, sd: 19, min: 16, max: 98}, female: 0.6}
+  - {key: allergic_reaction, icd10: T78, label: Allergic reaction, share: 0.03, minutes: 140, imaging: [], lab: 0.2, age: {mean: 33, sd: 18, min: 1, max: 90}, female: 0.55}
+  - {key: alcohol_intoxication, icd10: F10, label: Acute alcohol intoxication, share: 0.04, minutes: 240, imaging: [{exam: CT-HEAD, prob: 0.2}], lab: 0.6, age: {mean: 38, sd: 15, min: 15, max: 85}, female: 0.25}
+  - {key: fever, icd10: R50, label: Fever of unknown origin, share: 0.05, minutes: 150, imaging: [{exam: XR-CHEST, prob: 0.35}], lab: 0.9, age: {mean: 30, sd: 28, min: 0.2, max: 98}, female: 0.5}
+  - {key: uti_ed, icd10: N39, label: Urinary tract infection, share: 0.04, minutes: 110, imaging: [], lab: 0.9, age: {mean: 45, sd: 22, min: 2, max: 98}, female: 0.75}
+  - {key: minor_fracture, icd10: S62, label: Fracture of wrist and hand, share: 0.05, minutes: 130, imaging: [{exam: XR-EXT, prob: 1.0}], lab: 0.02, age: {mean: 35, sd: 20, min: 4, max: 92}, female: 0.4}
+  - {key: palpitations, icd10: R00, label: Abnormal heartbeat, share: 0.04, minutes: 170, imaging: [], lab: 0.8, age: {mean: 50, sd: 17, min: 16, max: 95}, female: 0.6}
+
+# Outpatient clinics: annual visits per department, visit length, and what is ordered.
+outpatient:
+  - {dept: INT, annual: 21000, new_share: 0.35, minutes: 25, lab: 0.55, imaging: [{exam: US-ABD, prob: 0.06}, {exam: XR-CHEST, prob: 0.04}], reasons: [E11, I10, D50, K21, E78], age: {mean: 62, sd: 15}, female: 0.52}
+  - {dept: CAR, annual: 18000, new_share: 0.3, minutes: 25, lab: 0.35, imaging: [{exam: US-ECHO, prob: 0.3}], reasons: [I25, I48, I50, I10], age: {mean: 66, sd: 12}, female: 0.42}
+  - {dept: GAS, annual: 11000, new_share: 0.4, minutes: 20, lab: 0.5, imaging: [{exam: US-ABD, prob: 0.25}], reasons: [K21, K58, K70, K50], age: {mean: 55, sd: 16}, female: 0.52}
+  - {dept: NEU, annual: 10000, new_share: 0.4, minutes: 30, lab: 0.2, imaging: [{exam: MR-HEAD, prob: 0.12}], reasons: [G40, G43, G35, G20], age: {mean: 52, sd: 18}, female: 0.56}
+  - {dept: GER, annual: 3000, new_share: 0.5, minutes: 40, lab: 0.4, imaging: [], reasons: [R54, F03, G20], age: {mean: 82, sd: 6}, female: 0.62}
+  - {dept: SUR, annual: 14000, new_share: 0.45, minutes: 20, lab: 0.2, imaging: [{exam: US-ABD, prob: 0.15}], reasons: [K40, K80, C18, L02], age: {mean: 55, sd: 17}, female: 0.48}
+  - {dept: ORT, annual: 25000, new_share: 0.45, minutes: 15, lab: 0.05, imaging: [{exam: XR-EXT, prob: 0.4}, {exam: MR-KNEE, prob: 0.04}], reasons: [M17, M16, M54, S82, M23], age: {mean: 52, sd: 19}, female: 0.54}
+  - {dept: URO, annual: 12000, new_share: 0.35, minutes: 20, lab: 0.45, imaging: [{exam: US-RENAL, prob: 0.4}], reasons: [N40, C61, N20, N39], age: {mean: 62, sd: 15}, female: 0.28}
+  - {dept: OBG, annual: 20000, new_share: 0.3, minutes: 20, lab: 0.3, imaging: [{exam: US-OBST, prob: 0.55}], reasons: [Z34, Z35, N92, D25], age: {mean: 33, sd: 9}, female: 1.0}
+  - {dept: PAE, annual: 9000, new_share: 0.4, minutes: 25, lab: 0.25, imaging: [], reasons: [J45, E10, R62, Z00], age: {mean: 7, sd: 4.5}, female: 0.47}

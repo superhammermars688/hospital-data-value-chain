@@ -1,0 +1,84 @@
+# dbt project of the data platform (layer L4). Run through `hdvc run` or `hdvc platform`,
+# which set the environment (warehouse path, pseudonymisation key) and pass the
+# parameters of config/platform.yaml as variables.
+name: hdvc_platform
+version: "1.0.0"
+config-version: 2
+profile: hdvc
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+clean-targets: []
+
+flags:
+  send_anonymous_usage_stats: false     # no telemetry leaves the machine
+  use_colors: false
+  partial_parse: false
+
+vars:
+  timezone: Europe/Brussels
+  extract_utc: "2026-01-14 23:00:00"
+  date_start: "2024-11-01"
+  analysis_start: "2025-01-01"
+  analysis_end: "2026-01-01"
+  glucose_mmol_l_max: 35
+  glucose_mg_per_mmol: 18.016
+  roster_usual_share: 0.25
+  roster_min_months: 6
+  lab_link_window_hours: 2
+  incident_gap_minutes: 30
+  incident_min_messages: 3
+  correct_suspect_hours: true
+  small_cell: 10
+  budget_drivers: {ward: patient_days, icu: patient_days, ED: ed_visits, OPC: clinic_visits, DCU: day_cases,
+                   OR: or_minutes, ANA: or_minutes, CATH: procedures, ENDO: procedures, DEL: deliveries,
+                   LAB: lab_tests, RAD: exams, CAT: hospital_patient_days, CLN: hospital_patient_days}
+  variable_accounts: ["6500", "6510", "6600", "6601", "6610", "6620", "6630", "6640", "6650", "6800"]
+  usage_account: "6620"
+  or_elective_rooms: 6
+  or_session_minutes: 510
+
+models:
+  hdvc_platform:
+    +materialized: table
+    staging:
+      +schema: staging        # parsed and typed; identifiers in clear (restricted)
+    core:
+      +schema: core           # integrated and pseudonymised
+    marts:
+      +schema: marts          # star schema for BI, costing and decisions (pseudonymised)
+      +timezone: "{{ var('timezone') }}"
+      +date_start: "{{ var('date_start') }}"
+      +analysis_start: "{{ var('analysis_start') }}"
+      +analysis_end: "{{ var('analysis_end') }}"
+      +extract_utc: "{{ var('extract_utc') }}"
+    finance:
+      +schema: finance        # role view for finance users: no diagnoses (pseudonymised)
+      +materialized: view
+    quality:
+      +schema: quality        # findings with source keys for data stewards (restricted)
+      +extract_utc: "{{ var('extract_utc') }}"   # end of the log, for the rule monitor
+    vault:
+      +schema: vault          # re-identification tables (restricted to key holders)
+    costing:
+      +schema: costing        # full-cost system (layer L5): inputs, allocation, case costs
+      +tags: [costing]
+      +analysis_start: "{{ var('analysis_start') }}"
+      +analysis_end: "{{ var('analysis_end') }}"
+      marts:
+        +schema: marts        # costing results for BI (pseudonymised)
+    decision:
+      +schema: marts          # decision platform (layer L6): indicators, budget against actual
+      +tags: [decision]
+      +analysis_start: "{{ var('analysis_start') }}"
+      +analysis_end: "{{ var('analysis_end') }}"
+
+seeds:
+  hdvc_platform:
+    +schema: staging          # the platform's own reference data (service codes of the charge feed)
+
+data_tests:
+  hdvc_platform:
+    +severity: error

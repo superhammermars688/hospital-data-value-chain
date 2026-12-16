@@ -1,0 +1,227 @@
+# Full-cost system of the Synthetic General Hospital (layer L5).
+#
+# The costing follows the German InEK calculation handbook, version 4.0 (InEK, 2016),
+# chapter by chapter: personnel cost moved to where staff work (Kap. 4.2), indirect
+# cost centres allocated to direct ones (Kap. 5.2, Anlagen 8 and 9), case costs from
+# reference variables per cost-centre group and cost-type group (Kap. 6, Anlage 5),
+# individual costs taken from documented use (Kap. 6.2.1, Anlage 10). Time-driven
+# activity-based costing (Kaplan & Anderson, 2004) and a top-down per-diem method
+# (Tan et al., 2009) run beside it for comparison. Values are design choices or
+# assumptions, listed in docs/calibration_register.md; page numbers are those printed
+# in the handbook.
+
+# The costing year: the analysis period of the run (config/simulation.yaml). Ledger
+# months, activity and capacity are all taken inside it; a stay that crosses the start
+# or the end of the year carries only the part that falls inside.
+period: analysis
+
+# Cost-type groups of the cost matrix (Anlage 4.1 and Anlage 5). `dep` holds
+# depreciation, which InEK leaves out as investment cost (Anlage 2, p. 239: "Investitionskosten
+# (Ausnahme: Abschreibungen für Gebrauchsgüter)"); the full-cost view keeps it.
+cost_type_groups:
+  "1":  Physicians (ärztlicher Dienst)
+  "2":  Nursing (Pflegedienst)
+  "3":  Medical-technical and functional service
+  "4a": Drugs (overhead)
+  "4b": Drugs (individual cost)
+  "5":  Implants and transplants (individual cost)
+  "6a": Other medical supplies (overhead)
+  "6b": Other medical supplies (individual cost)
+  "6c": Purchased medical services
+  "7":  Medical infrastructure
+  "8":  Non-medical infrastructure
+  dep:  Depreciation (outside the InEK scope)
+
+# Accounts of the chart of accounts (config/finance.yaml) to cost-type groups, as
+# Anlage 4.1 maps the KHBV accounts. Costs booked on indirect cost centres become group
+# 7 or 8 when they are allocated (Anlage 4.1, introduction), whatever their account.
+account_groups:
+  "6000": "1"
+  "6010": "2"
+  "6020": "3"
+  "6030": "8"     # administrative staff (Verwaltungsdienst, KHBV 6007 -> 8)
+  "6040": "8"     # service staff (Wirtschafts- und Versorgungsdienst, 6005 -> 8)
+  "6050": "2"     # agency staff: in this hospital, agency nurses on the wards and the ICU
+  "6100": staff   # employer social contributions follow the staff group they belong to
+  "6500": "8"
+  "6510": "8"
+  "6600": "4a"
+  "6601": "4a"
+  "6610": "5"
+  "6620": "6a"
+  "6630": "6a"
+  "6640": "6a"
+  "6650": "6a"
+  "6660": "6c"    # external laboratory, teleradiology, dialysis (6609 -> 6c)
+  "6700": "8"
+  "6710": "8"
+  "6720": "8"
+  "6800": "8"
+  "6810": "8"
+  "6900": "8"
+  "7000": "8"
+  "7200": "7"     # maintenance of medical equipment (Instandhaltung Medizintechnik, 7201 -> 7)
+  "7210": "8"
+  "7300": "8"
+  "7600": dep
+  "7610": dep
+  "7620": dep
+# Exceptions by cost centre: the purchased services booked in the emergency department
+# are patient transport (Krankentransporte, KHBV 6616 -> 7).
+account_group_overrides:
+  - {account: "6660", cost_centre: ED, group: "7"}
+
+# Social contributions (6100) are split over staff groups in proportion to the employer
+# contributions in the payroll of the same cost centre and month.
+staff_group_of_cost_type: {physician: "1", nursing: "2", functional: "3", admin: "8", service: "8"}
+
+# Step 1a: personnel cost to where staff work (InEK Kap. 4.2, pp. 32-36). Only the four
+# clinical services take part ("ärztlicher Dienst, Pflegedienst, medizinisch-technischer
+# Dienst, Funktionsdienst"); their cost leaves the paying cost centre in proportion to
+# the hours each employee worked on each cost centre (mitarbeiterbezogene Zeiterfassung).
+# Hours the data platform flagged as booked on an unusual cost centre (check Q10) are
+# moved back to the employee's usual cost centres of the month (of the year, if the whole
+# month was flagged); false keeps the hours as booked (D-043).
+personnel:
+  staff_groups: [physician, nursing, functional]
+  correct_suspect_hours: true
+
+# Step 1b: energy booked centrally (accounts 6700 electricity, 6710 heating) goes to cost
+# centres by the zone meters and, within a zone, by floor area (Anlage 9, p. 263: "Wärme,
+# Wasser, Strom: Verbrauchsmenge, m² Nutzfläche").
+energy:
+  accounts: {"6700": electricity_kwh, "6710": heat_kwh}
+  booked_on: FAC
+
+# Step 2: indirect cost centres to direct ones (innerbetriebliche Leistungsverrechnung,
+# Kap. 5.2.1, pp. 92-94). Keys from Anlagen 8 and 9, built from the data:
+#   area             floor area (m² Nutzfläche)
+#   cleaned_area     floor area without the plant rooms of facilities (Reinigungsfläche)
+#   fte              hours worked after step 1a (Vollzeitkräfte)
+#   patient_days     ward and ICU days (Beköstigungstage)
+#   drug_cost        primary drug cost (primäre Sachkosten Kostenartengruppe 4)
+#   sterile_units    procedure sets issued (Sterilguteinheiten)
+#   cases            inpatient and day cases by the cost centre they left from (Fallzahl)
+# Every cost centre except the sender itself can receive. The outpatient clinics are an
+# abzugrenzende Kostenstelle (ambulatory care is outside the DRG scope, Anlage 2): they
+# receive, but never send.
+allocation:
+  keys:
+    FAC:  area
+    CLN:  cleaned_area
+    CAT:  patient_days
+    ADM:  fte
+    HRD:  fte
+    ITD:  fte              # device inventory (Ausstattung Geräte) is not recorded; second key of Anlage 9
+    PHA:  drug_cost
+    CSSD: sterile_units
+    MRC:  cases
+  cleaned_area_excludes: [FAC]
+  # The method whose result goes into case costing. InEK allows the step-down
+  # (Stufenleiterverfahren) or the reciprocal (Gleichungsverfahren) method; the direct
+  # method (Anbauverfahren) only for a hospital's first participation (p. 94).
+  methods: [direct, step_down, reciprocal]
+  case_costing_method: reciprocal
+  # Step-down order: "die Kostenstelle mit den höchsten Kosten zuerst" (p. 92).
+  step_down_order: primary_cost_descending
+  outside_scope: [OPC]
+
+# Step 3: case costing by reference variables (Bezugsgrößen, Anlage 5, p. 252). For each
+# direct cost centre, the driver of each cost-type group; `all` covers the groups not
+# listed. Individual costs (4b, 5, 6b) go to the case that used them and are not listed.
+#   patient_days        days on the ward (hours / 24)
+#   nursing_minutes     care minutes of the nursing classification (PPR-Minuten)
+#   weighted_icu_hours  ICU hours weighted by the day's ICU severity score
+#   stay_hours          time in the unit (Aufenthaltszeit, Behandlungszeit)
+#   or_physician_min    incision-to-closure time x physician GZF + set-up time
+#   or_functional_min   incision-to-closure time x functional-service GZF + set-up time
+#   or_room_min         incision-to-closure time + set-up time (= time in the room)
+#   anaesthesia_min     time in the room of cases under general or spinal anaesthesia
+#   procedure_min       intervention time (Eingriffszeit)
+#   imaging_points      points of the imaging catalogue (here: its standard minutes)
+#   lab_points          points of the laboratory catalogue below
+#   clinic_minutes      booked length of attended clinic appointments
+#   ward_patient_days   ward days in any ward (physiotherapy: see the note below)
+reference_variables:
+  ward: {"1": patient_days, "2": nursing_minutes, "3": patient_days, "4a": nursing_minutes,
+         "6a": nursing_minutes, all: patient_days}
+  ICU1: {all: weighted_icu_hours}
+  DCU:  {all: stay_hours}            # day care counts as a partial-stay ward (KSt. 967/968, group 01)
+  ED:   {all: stay_hours}
+  DEL:  {all: stay_hours}
+  OR:   {"1": or_physician_min, "3": or_functional_min, all: or_room_min}
+  ANA:  {all: anaesthesia_min}
+  CATH: {all: procedure_min}
+  ENDO: {all: procedure_min}
+  RAD:  {all: imaging_points}
+  LAB:  {all: lab_points}
+  PHY:  {all: ward_patient_days}     # no therapy sessions are recorded in the model (limitation)
+  OPC:  {all: clinic_minutes}
+# Gleichzeitigkeitsfaktoren in the theatre: one surgeon is documented per case; the
+# functional service counts two (Anlage 5, footnote 5: "in der Regel 2").
+gzf: {physician: 1.0, functional: 2.0}
+anaesthesia_types: [general, spinal]
+
+# Laboratory catalogue points (the hospital's internal Leistungskatalog; a fictional
+# relative-value scale in the spirit of fee-schedule points).
+lab_points:
+  default: 1.0
+  by_loinc:
+    "10839-9": 3.0    # troponin I
+    "33762-6": 3.0    # NT-proBNP
+    "33959-8": 3.0    # procalcitonin
+    "3016-3": 2.0     # TSH
+    "4548-4": 2.0     # HbA1c
+    "6301-6": 1.5     # INR
+    "14979-9": 1.5    # aPTT
+    "2524-7": 1.5     # lactate
+    "600-7": 6.0      # blood culture
+
+# Individual costs (Einzelkosten, Kap. 6.2.1; Anlage 10, p. 264): drugs dispensed to a
+# named patient whose cost for one case reaches the threshold (4b); implants (5);
+# procedure sets issued to a named case (6b). They are valued at the documented price;
+# where the documented value of a cost centre exceeds its ledger, it is scaled down to
+# the ledger. Implants are individual by nature: the ledger of the implant account is
+# scaled to them in full.
+individual_costs:
+  drug_threshold_per_case: 300.0
+  drug_accounts: ["6600", "6601"]
+  implant_account: "6610"
+  set_account: "6630"
+
+# Time-driven activity-based costing (Kaplan & Anderson, 2004). Capacity cost of a cost
+# centre = its full cost without materials and individual costs (cost-type groups 1,
+# 2, 3, 7, 8 and depreciation); materials follow use. Capacity cost rate = capacity
+# cost / practical capacity (minutes). Practical capacity: beds, places, cubicles and
+# rooms over their opening time (share 1.0: an empty bed-hour is unused capacity);
+# staff over rostered time x 0.85 (Kaplan & Anderson: practical capacity is about 80% to
+# 85% of theoretical). Time equations: time in the unit; in theatres, endoscopy and the
+# catheter laboratory the time in the room plus the changeover time of the procedure
+# catalogue. Cost centres without recorded times (laboratory, physiotherapy) keep the
+# InEK result and report no unused capacity.
+tdabc:
+  material_groups: ["4a", "4b", "5", "6a", "6b", "6c"]
+  staff_practical_share: 0.85
+  resources:
+    ward: {capacity: beds_24h, usage: stay_minutes}
+    ICU1: {capacity: beds_24h, usage: stay_minutes}
+    ED:   {capacity: ed_cubicles_24h, usage: stay_minutes}
+    DEL:  {capacity: delivery_rooms_24h, usage: stay_minutes}
+    DCU:  {capacity: day_care_places, usage: stay_minutes}
+    OR:   {capacity: or_rooms, usage: room_turnover_minutes}
+    ANA:  {capacity: or_rooms, usage: anaesthesia_minutes}
+    CATH: {capacity: cath_labs, usage: room_turnover_minutes}
+    ENDO: {capacity: endoscopy_rooms, usage: room_turnover_minutes}
+    RAD:  {capacity: staff_minutes, staff_group: functional, usage: exam_minutes}
+    OPC:  {capacity: booked_slots, usage: clinic_minutes}
+  # Opening time of the day-care unit on working days (assumption, consistent with the
+  # recorded stays); sessions of theatres, endoscopy and the catheter laboratory come
+  # from config/hospital.yaml (resources.or_session).
+  day_care_hours: {start: "06:00", end: "22:00"}
+
+# DRG view: cases admitted and discharged inside the costing year, coded and grouped,
+# with a claim. The analysis is about cost only: what a DRG costs, what the cost is made
+# of and why it varies (D-061). The InEK scope leaves out depreciation; the full cost
+# includes it, and both are kept.
+drg:
+  classes: [inpatient, day case]

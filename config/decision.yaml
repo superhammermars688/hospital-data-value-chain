@@ -1,0 +1,143 @@
+# Decision platform of the Synthetic General Hospital (layer L6).
+#
+# Eight modules answer management questions from the data platform (L4) and the
+# full-cost system (L5): D1 indicators, D2 budget against actual, D3 forecasting,
+# D4 theatre schedule, D5 trade-offs, D6 causal evaluation, D7 process mining,
+# D8 scenarios. Values are design choices or assumptions, listed in
+# docs/calibration_register.md; methods and references are in docs/methods/L6_decisions.md.
+
+# D1 Indicators: monthly key figures per department and for the hospital. Cells with
+# fewer cases than `small_cell` are suppressed (shown empty and flagged), as statistical
+# offices do with small counts; the threshold is a design choice.
+indicators:
+  small_cell: 10
+
+# D2 Budget against actual (Horngren, Datar & Rajan, 2015, ch. 7 and 8). The flexible
+# budget scales the variable lines of the budget to the actual activity of their cost
+# centre; personnel, energy, contracts and depreciation are fixed in the short run.
+# Ward-stock items (account 6620) have quantities and standard prices, so their
+# spending variance is split into a usage and a price variance.
+budget_variance:
+  drivers:                         # cost centre (clinical code or kind) -> activity driver
+    ward: patient_days
+    icu: patient_days
+    ED: ed_visits
+    OPC: clinic_visits
+    DCU: day_cases
+    OR: or_minutes
+    ANA: or_minutes
+    CATH: procedures
+    ENDO: procedures
+    DEL: deliveries
+    LAB: lab_tests
+    RAD: exams
+    CAT: hospital_patient_days
+    CLN: hospital_patient_days
+  variable_accounts: ["6500", "6510", "6600", "6601", "6610", "6620", "6630", "6640", "6650", "6800"]
+  usage_account: "6620"
+
+# D6 Causal evaluation of the appointment reminders. `programme` is what the hospital's
+# own documentation says (the clinics that send a text message before the appointment and
+# the start date); the evaluation reads nothing else about it. The simulation's planted
+# effect (config/simulation.yaml) is used only for the S6 check.
+causal:
+  programme:
+    name: Appointment reminders
+    start: "2025-07-01"
+    clinics: [CAR, GAS, PAE, URO]
+  older_from_age: 65               # patients from this age are checked on their own
+  min_days_each_side: 90           # below this the module reports that it cannot run
+  bootstrap: {replications: 9999, seed: 20250701}
+
+# D3 Forecasting of the daily emergency demand. Rolling origins: the last `origins`
+# blocks of `horizon_days` days of the data are forecast one block at a time from all
+# days before them. The SARIMAX orders are chosen by AIC among the candidates on the
+# first training window; the TCN settings are design choices for a small data set
+# (a little over a year of days), not tuned on the test blocks.
+forecast:
+  series: [ed_visits, emergency_admissions]
+  horizon_days: 28
+  origins: 6
+  min_training_days: 240
+  sarimax_candidates:              # [order (p, d, q), seasonal order (P, D, Q)] on the weekly cycle
+    - [[1, 0, 1], [1, 1, 1]]
+    - [[2, 0, 1], [1, 1, 1]]
+    - [[1, 0, 0], [0, 1, 1]]
+    - [[1, 1, 1], [0, 1, 1]]
+    - [[0, 1, 1], [0, 1, 1]]
+  tcn:
+    lookback: 56
+    channels: 16
+    kernel: 3
+    dilations: [1, 2, 4, 8]        # receptive field 1 + 2 x 2 x 15 = 61 days
+    epochs: 300
+    learning_rate: 0.003
+    weight_decay: 0.0001
+    seeds: [1, 2, 3]
+    workers: 8                     # parallel processes for the trainings (each single-threaded)
+
+# D4 Master surgical schedule. Sessions per specialty follow from its booked theatre
+# minutes (planned minutes + the booking allowance + changeover) at `target_fill` of the
+# session time; a specialty can have at most
+# `max_sessions_per_day` sessions on one weekday (surgeons available). The occupancy
+# target sizes the beds a ward would need for its peak (Bagust, Place and Posnett, 1999).
+theatre:
+  booking_allowance: {anaesthesia_minutes: 25, other_minutes: 5}   # booking rule of the theatre suite
+  target_fill: 0.85
+  max_sessions_per_day: 3
+  target_occupancy: 0.85
+  min_days: 180
+  time_limit_s: 60
+
+# D5 Trade-offs between theatre cost, waiting time and overtime. `current_booking_fill`
+# is the hospital's booking rule for elective sessions (theatre management policy);
+# the search ranges are design choices. Overtime is paid at `overtime_cost_factor`
+# times the capacity cost rate of a theatre minute (assumption).
+tradeoff:
+  current_booking_fill: 0.88
+  fill_min: 0.70
+  fill_max: 0.95
+  rho_max: 0.97                    # settings that load the waiting list above this are infeasible
+  max_sessions_factor: 1.2         # most sessions per specialty searched, relative to today
+  overtime_cost_factor: 1.5
+  population: 100
+  generations: 200
+  seed: 7
+
+# D7 Process mining. Conformance is checked on complete cases only: the last event
+# lies at least `complete_after_days` before the extract (claims of December stays are
+# still open at the extract). Steps taken by fewer than `min_step_share` of the cases
+# are not ranked as bottlenecks.
+process:
+  complete_after_days: 30
+  min_step_share: 0.01
+  bottlenecks: 4                   # slowest common steps shown per stage
+  top_variants: 10
+  hip_fracture_target_hours: 36    # NHS best-practice tariff: ED arrival to anaesthesia (C-10)
+  ed_target_hours: 4               # NHS four-hour standard in the emergency department
+
+# D8 Scenarios (`hdvc scenarios`): re-runs of the simulation with changed parameters.
+# Keys of `changes` are dotted paths into the configuration; `*` runs over a list and
+# {factor: x} multiplies. Every scenario uses the same seeds as the baseline (common
+# random numbers). One theatre room is five elective sessions a week: the simulator
+# opens rooms for whole working days. The booking-fill scenario tests the setting the
+# D5 front recommends (fuller sessions), which the simulation can represent exactly.
+scenarios:
+  replications: 3
+  seed_offset: 2000
+  workers: 4                       # parallel simulation runs (about 1.4 GB of memory each)
+  list:
+    - key: baseline
+      label: The hospital as it is
+    - key: theatre_plus_room
+      label: One more elective theatre room (5 sessions a week)
+      changes: {hospital.resources.or_rooms: 8}
+    - key: theatre_minus_room
+      label: One elective theatre room fewer (5 sessions a week)
+      changes: {hospital.resources.or_rooms: 6}
+    - key: booking_fill_95
+      label: Elective sessions booked to 95% instead of 88%
+      changes: {simulation.process.booking.fill.OR: 0.95}
+    - key: los_minus_10
+      label: Inpatient stays 10% shorter
+      changes: {casemix.inpatient.*.los.median: {factor: 0.9}}

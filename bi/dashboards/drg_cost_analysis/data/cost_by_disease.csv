@@ -1,0 +1,16 @@
+Rank,Disease,Body system,Cases,Mean stay (days),Full cost,Share of cost,Running share,Cost per case,Lower quartile,Upper quartile
+1,Pneumonia,Respiratory system,1046,6.717,5830992.8,0.055108,0.055108,5574.56,3143.22,6831.33
+2,Stroke,Nervous system,612,10.4314,5142692.76,0.048603,0.10371,8403.09,4851.48,10714.04
+3,Heart failure,Circulatory system,796,7.4824,4782148.44,0.045195,0.148906,6007.72,3669.46,7496.93
+4,Planned knee replacement,Musculoskeletal system,483,5.8323,4254932.51,0.040213,0.189118,8809.38,7820.06,9590.49
+5,Normal birth,Pregnancy and childbirth,1236,2.6472,4153523.19,0.039254,0.228372,3360.46,2729.25,3862.78
+6,Hip fracture surgery,Musculoskeletal system,290,13.5862,3774697.4,0.035674,0.264046,13016.2,9339.15,15786.37
+7,Planned hip replacement,Musculoskeletal system,449,5.6637,3643809.58,0.034437,0.298483,8115.39,7132.15,8774.66
+8,Sepsis,Infectious diseases,336,9.0417,3600461.08,0.034027,0.332511,10715.66,5513.15,14433.0
+9,COPD flare-up,Respiratory system,593,7.3845,3380953.45,0.031953,0.364463,5701.44,3411.41,6837.36
+10,"Heart attack, catheter treatment",Circulatory system,431,5.2204,3321851.27,0.031394,0.395858,7707.31,5305.26,9430.97
+11,Chemotherapy session,Neoplasms treated by chemotherapy,1837,0.6287,3151150.65,0.029781,0.425638,1715.38,1420.98,1895.38
+12,Colon cancer surgery,Digestive system,189,11.1429,2745448.11,0.025947,0.451585,14526.18,11425.63,16675.92
+13,Caesarean birth,Pregnancy and childbirth,416,4.1803,2399228.37,0.022675,0.47426,5767.38,4920.79,6539.12
+14,Colon polyps,Digestive system,1834,0.0834,2205111.47,0.02084,0.4951,1202.35,992.08,1305.69
+15,Delirium,Factors influencing health status,271,11.9225,2154141.35,0.020358,0.515458,7948.86,5026.63,9616.64

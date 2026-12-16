@@ -1,0 +1,18 @@
+# Connection profile, kept in the repository: it holds no secret. The warehouse path and
+# the pseudonymisation key come from the environment.
+hdvc:
+  target: warehouse
+  outputs:
+    warehouse:
+      type: duckdb
+      path: "{{ env_var('HDVC_WAREHOUSE') }}"
+      threads: 4
+      settings:
+        TimeZone: UTC
+        memory_limit: "{{ env_var('HDVC_MEMORY_LIMIT', '6GB') }}"
+      plugins:
+        - module: hdvc.platform.dbt_plugin
+          alias: hdvc
+          config:
+            key_env: HDVC_PSEUDONYM_KEY
+            length: 16

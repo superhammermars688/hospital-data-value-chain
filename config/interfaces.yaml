@@ -1,0 +1,173 @@
+# Interfaces of the Synthetic General Hospital (layer L3).
+#
+# Every interface is a channel of the integration engine: a source system sends
+# messages (or files), the engine parses, filters, transforms and routes them, and
+# each destination acknowledges what it receives. Timing values are assumptions of
+# a plausible order of magnitude (docs/calibration_register.md); incidents are
+# planted on purpose and logged in truth/integration_incidents.parquet.
+
+engine:
+  name: SGH integration engine
+  facility: SGH                      # MSH-4 / MSH-6 sending and receiving facility
+  hl7_version: "2.5.1"
+  processing_ms: {median: 35, sigma: 0.6}     # parse, filter, transform, route
+  network_ms: {median: 8, sigma: 0.5}
+  ack_ms: {median: 140, sigma: 0.7}           # receiver stores the message, then acknowledges
+  retry_minutes: 5                            # after a negative ACK or a refused connection
+  # Acknowledgements in HL7 original mode (MSH-15/16 empty): AA accept, AE application
+  # error (content not accepted), AR application reject (receiver unable to process now).
+  transient_error_rate: 0.0015                # AR (receiver briefly unavailable); the resend succeeds
+  error_queue:                                # messages answered AE wait for a person
+    resolved_share: 0.85
+    resolution_hours: {median: 6, sigma: 0.9} # working hours 08:00-18:00
+    office_hours: [8, 18]
+
+# Application names as they appear in MSH-3 and MSH-5.
+applications:
+  pas: SGH-PAS
+  epr: SGH-EPR
+  cpoe: SGH-CPOE
+  lis: SGH-LIS
+  ris: SGH-RIS
+  pharmacy: SGH-PHARM
+  theatre: SGH-OR
+  coding: SGH-BILLING
+  platform: SGH-DATAPLATFORM
+  referrer: REFERRER-PORTAL
+  insurer: INSURER-GATEWAY
+  engine: SGH-ENGINE
+
+# Real-time channels. `send_delay_s`: time from the record being stored in the source
+# system to the message leaving it. `filter`: which messages a destination receives; a
+# message passes if any listed field has one of the listed values (PV1-2 patient class,
+# PV1-18 patient type, discharge to home).
+channels:
+  - id: IF-01
+    name: Patient administration (ADT)
+    source: pas
+    messages: [ADT^A01, ADT^A02, ADT^A03, ADT^A04, ADT^A08]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: "ITI PAM, Patient Encounter Management (ITI-31); ITI PIX, Patient Identity Feed (ITI-8)"
+    send_delay_s: {median: 1.5, sigma: 0.8}
+    destinations:
+      - {system: epr}
+      - {system: lis}
+      - {system: ris}
+      - {system: pharmacy, filter: {patient_class: [I], patient_type: [DC]}}
+      - {system: theatre, filter: {patient_class: [I], patient_type: [DC]}}
+      - {system: platform}
+  - id: IF-02
+    name: Outpatient scheduling
+    source: pas
+    messages: [SIU^S12, SIU^S26]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: ""
+    send_delay_s: {median: 2, sigma: 0.8}
+    destinations:
+      - {system: epr}
+      - {system: platform}
+  - id: IF-03
+    name: Laboratory orders
+    source: cpoe
+    messages: [OML^O21]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: "LAB LTW, Placer Order Management (LAB-1)"
+    send_delay_s: {median: 1, sigma: 0.6}
+    destinations:
+      - {system: lis}
+      - {system: platform}
+  - id: IF-04
+    name: Laboratory results
+    source: lis
+    messages: [ORU^R01]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: "LAB LTW, Order Results Management (role of LAB-3)"
+    send_delay_s: {median: 3, sigma: 0.8}
+    destinations:
+      - {system: epr, requires_patient: true}
+      - {system: platform}
+  - id: IF-05
+    name: Imaging orders
+    source: cpoe
+    messages: [OMG^O19]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: "RAD SWF, Placer Order Management (RAD-2), HL7 v2.5.1 option"
+    send_delay_s: {median: 1, sigma: 0.6}
+    destinations:
+      - {system: ris}
+      - {system: platform}
+  - id: IF-06
+    name: Imaging reports
+    source: ris
+    messages: [ORU^R01]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: ""
+    send_delay_s: {median: 3, sigma: 0.8}
+    destinations:
+      - {system: epr}
+      - {system: platform}
+  - id: IF-07
+    name: Pharmacy dispensing
+    source: pharmacy
+    messages: [RDS^O13]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: ""
+    send_delay_s: {median: 5, sigma: 1.0}
+    destinations:
+      - {system: epr, map_station_to_ward: true}
+      - {system: platform}
+  - id: IF-08
+    name: Clinical documents
+    source: epr
+    messages: [MDM^T02]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: ""
+    send_delay_s: {median: 4, sigma: 0.8}
+    destinations:
+      - {system: platform}
+      - {system: referrer, filter: {discharged_home: true}}
+  - id: IF-09
+    name: Service capture
+    source: [theatre, ris, lis]
+    messages: [DFT^P03]
+    protocol: HL7 v2.5.1 over MLLP
+    ihe: ""
+    send_delay_s: {median: 30, sigma: 1.0}
+    destinations:
+      - {system: coding}
+      - {system: platform}
+  - id: IF-10
+    name: Claims to insurers
+    source: coding
+    messages: [FHIR Claim]
+    protocol: HL7 FHIR R4 over HTTPS (REST)
+    ihe: ""
+    run_at: "19:00"                            # daily billing run on the claim date
+    send_delay_s: {median: 600, sigma: 1.0}
+    adjudication_days: {median: 5, sigma: 0.5} # insurer's ClaimResponse after an accepted claim
+    destinations:
+      - {system: insurer}
+
+# Patient information is often completed after an emergency registration. This share
+# of ED registrations is followed by an update (ADT^A08) 1 to 48 hours later.
+adt_update_share_ed: 0.15
+
+# Batch file transfers (SFTP) to the data platform: one file per period.
+batch:
+  - {id: IF-20, name: Nursing acuity, source: nursing, table: acuity, date_column: care_date, period: day, send_at: "23:30", format: CSV}
+  - {id: IF-21, name: Theatre case extract, source: theatre, table: or_cases, date_column: patient_out_dt, period: day, send_at: "02:00", format: CSV}
+  - {id: IF-22, name: Material issues, source: materials, table: issues, date_column: issue_date, period: day, send_at: "01:00", format: CSV}
+  - {id: IF-23, name: Coded cases, source: coding, table: coded_cases, date_column: coded_dt, period: day, send_at: "21:00", format: CSV}
+  - {id: IF-24, name: Payroll and roster, source: hr, table: payroll, date_column: period, period: month, send_at: "06:00", lag_days: 3, format: CSV}
+  - {id: IF-25, name: General ledger, source: erp, table: gl_entries, date_column: period, period: month, send_at: "06:00", lag_days: 8, format: CSV}
+  - {id: IF-26, name: Meter readings, source: facilities, table: meter_readings, date_column: period, period: month, send_at: "07:00", lag_days: 2, format: CSV}
+
+# Planted incidents (all times local). The data platform and the monitoring must
+# show them; their true windows are logged in the truth.
+incidents:
+  - {id: INC-01, kind: destination_down, channel: IF-04, destination: epr, start: "2025-03-11 22:40", hours: 5.5,
+     note: "EPR result listener stopped after a certificate renewal"}
+  - {id: INC-02, kind: destination_down, channel: IF-01, destination: pharmacy, start: "2025-09-02 10:05", hours: 2.0,
+     note: "Pharmacy system restarted during an update"}
+  - {id: INC-03, kind: engine_maintenance, start: "2025-06-15 02:00", hours: 0.75,
+     note: "Planned engine maintenance window; all channels queue at the source"}

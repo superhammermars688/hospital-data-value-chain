@@ -1,0 +1,424 @@
+# Metric dictionary of the BI layer. One entry per indicator: what it answers, how it is
+# computed from the marts (data/<scale>/bi/), which rows count, and the Tableau calculated
+# field that reproduces it. The dashboards (layer L6, bi/dashboards/) use these definitions
+# and nothing else, so a number means the same on every dashboard. Definitions follow the
+# sources named under `reference`; where a hospital has a choice (for example the
+# readmission window), the choice is stated.
+#
+# All data are synthetic (algorithmically generated); see the notice in README.md.
+
+version: 1
+period_filter: "Indicators on encounters count discharges in the analysis period
+  (fct_encounter.discharged_in_analysis_period); daily indicators count days with
+  dim_date.in_analysis_period."
+
+metrics:
+
+  # --- Activity and capacity -------------------------------------------------------------
+  - id: inpatient_discharges
+    name: Inpatient discharges
+    question: How many inpatient stays ended in the period?
+    source: fct_encounter
+    filter: encounter_class = 'inpatient' and discharged_in_analysis_period
+    formula: count(encounter_key)
+    unit: stays
+    tableau: "COUNTD(IF [Encounter Class] = 'inpatient' AND [Discharged In Analysis Period] THEN [Encounter Key] END)"
+    reference: Eurostat/OECD/WHO joint questionnaire on non-monetary health statistics (hospital discharges).
+
+  - id: average_length_of_stay
+    name: Average length of stay (ALOS)
+    question: How long do inpatients stay?
+    source: fct_encounter
+    filter: encounter_class = 'inpatient' and discharged_in_analysis_period
+    formula: sum(los_days) / count(encounter_key)
+    unit: days
+    note: Length of stay counts midnights (discharge date minus admission date), as in the
+      bed-day statistics; stays with a late-entered discharge (discharge_time_suspect) are
+      included with the recorded time.
+    tableau: "SUM(IF [Encounter Class] = 'inpatient' AND [Discharged In Analysis Period] THEN [Los Days] END) / COUNTD(IF [Encounter Class] = 'inpatient' AND [Discharged In Analysis Period] THEN [Encounter Key] END)"
+    reference: OECD Health Statistics, definition of average length of stay (total bed-days / discharges).
+
+  - id: bed_occupancy
+    name: Bed occupancy (midnight census)
+    question: How full are the wards?
+    source: fct_bed_census join dim_date
+    filter: dim_date.in_analysis_period
+    formula: sum(midnight_census) / sum(beds)
+    unit: share
+    note: occupancy_hours (occupied hours / (beds x 24)) is the alternative that also counts
+      day-time use; both are in the table.
+    tableau: "SUM([Midnight Census]) / SUM([Beds])"
+    reference: OECD Health Statistics, curative care occupancy rate; Bagust, Place and Posnett (1999), BMJ 319:155-158, on the risk of running the beds for emergency patients above an average of about 85%.
+
+  - id: emergency_visits
+    name: Emergency department visits
+    question: How many patients come to the emergency department?
+    source: fct_encounter
+    filter: encounter_class = 'emergency' and admit date in the analysis period
+    formula: count(encounter_key)
+    unit: visits
+    tableau: "COUNTD(IF [Encounter Class] = 'emergency' THEN [Encounter Key] END)"
+    reference: National emergency-department data sets (for example the NHS Emergency Care Data Set).
+
+  - id: emergency_admission_share
+    name: Inpatient admissions through the emergency department
+    question: What share of inpatient stays starts in the emergency department?
+    source: fct_encounter
+    filter: encounter_class = 'inpatient' and discharged_in_analysis_period
+    formula: count(encounter_key where ed_encounter_key is not null) / count(encounter_key)
+    unit: share
+    tableau: "COUNTD(IF NOT ISNULL([Ed Encounter Key]) THEN [Encounter Key] END) / COUNTD([Encounter Key])"
+    reference: Hospital activity statistics (admission source).
+
+  - id: outpatient_no_show_rate
+    name: Outpatient no-show rate
+    question: How many booked appointments are missed?
+    source: fct_appointment
+    filter: status in ('attended', 'no-show') and appointment date in the analysis period
+    formula: count(status = 'no-show') / count(status in ('attended', 'no-show'))
+    unit: share
+    tableau: "SUM(IF [Status] = 'no-show' THEN 1 ELSE 0 END) / SUM(IF [Status] = 'attended' OR [Status] = 'no-show' THEN 1 ELSE 0 END)"
+    reference: Dantas et al. (2018), No-shows in appointment scheduling - a systematic literature review, Health Policy 122(4):412-421.
+
+  - id: median_wait_days
+    name: Median wait for elective admission
+    question: How long do patients wait from referral to admission?
+    source: fct_waiting_list
+    filter: admitted entries (encounter_key is not null)
+    formula: median(wait_days)
+    unit: days
+    tableau: "MEDIAN([Wait Days])"
+    reference: OECD (2020), Waiting Times for Health Services - Next in Line.
+
+  - id: theatre_minutes_per_case
+    name: Theatre room minutes per case
+    question: How long does a theatre case occupy a room?
+    source: fct_or_case
+    filter: case date in the analysis period
+    formula: avg(room_minutes)
+    unit: minutes
+    tableau: "AVG([Room Minutes])"
+    reference: Cardoen, Demeulemeester and Belien (2010), Operating room planning and scheduling - a literature review, EJOR 201(3):921-932.
+
+  - id: theatre_utilisation
+    name: Elective theatre session utilisation
+    question: How much of the elective session time is used for operations?
+    source: fct_or_case, dim_date
+    filter: suite = 'OR' and urgency in ('EL', 'DC'); working days of the analysis period
+    formula: sum(room_minutes) / (elective rooms x session minutes x working days)
+    unit: share
+    note: Elective rooms are the theatre rooms less the one kept for emergencies around
+      the clock (6 x 510 minutes per working day at full scale, dbt vars or_elective_rooms
+      and or_session_minutes). Overruns count, so the share can exceed 1; sessions the
+      hospital does not run in the summer holidays stay in the denominator. Changeover
+      time is not counted as use. Hospital level only; mart_kpi_month has it per month.
+    tableau: "SUM(IF [Suite] = 'OR' AND ([Urgency] = 'EL' OR [Urgency] = 'DC') THEN [Room Minutes] END) / (6 * 510 * COUNTD(IF [Is Working Day] AND [In Analysis Period] THEN [Date] END))"
+    reference: Cardoen, Demeulemeester and Belien (2010), EJOR 201(3):921-932; Macario (2006), Are your hospital operating rooms "efficient"?, Anesthesiology 105(2):237-240.
+
+  # --- Case mix, quality and finance -----------------------------------------------------
+  - id: case_mix_index
+    name: Case-mix index (CMI)
+    question: How resource-intensive is the average case?
+    source: fct_encounter
+    filter: encounter_class in ('inpatient', 'day case') and is_coded and discharged_in_analysis_period
+    formula: avg(drg_relative_weight)
+    unit: cost weight per case
+    tableau: "AVG(IF [Is Coded] AND [Discharged In Analysis Period] AND ([Encounter Class] = 'inpatient' OR [Encounter Class] = 'day case') THEN [Drg Relative Weight] END)"
+    reference: Fetter et al. (1980), Case mix definition by diagnosis-related groups, Medical Care 18(2 Suppl):1-53; InEK, G-DRG system (effective cost weights).
+
+  - id: readmission_rate_30d
+    name: Emergency readmission within 30 days
+    question: How many patients come back as an emergency within 30 days?
+    source: fct_encounter
+    filter: encounter_class = 'inpatient' and discharged_in_analysis_period and discharge_disposition_label <> 'died'
+    formula: count(readmitted_within_30d) / count(encounter_key)
+    unit: share
+    note: All-cause, emergency inpatient readmissions to this hospital, counted on the index stay.
+    tableau: "SUM(IF [Readmitted Within 30D] THEN 1 ELSE 0 END) / COUNTD([Encounter Key])"
+    reference: OECD Health Care Quality Indicators; Kristensen, Bech and Quentin (2015), A roadmap for comparing readmission policies, Health Policy 119(3):264-273.
+
+  - id: coding_completeness
+    name: Coding completeness
+    question: What share of finished stays has been coded and grouped at the extract?
+    source: fct_encounter
+    filter: encounter_class in ('inpatient', 'day case') and discharged_in_analysis_period
+    formula: count(is_coded) / count(encounter_key)
+    unit: share
+    tableau: "SUM(IF [Is Coded] THEN 1 ELSE 0 END) / COUNTD([Encounter Key])"
+    reference: Hospital revenue-cycle practice; uncoded cases older than 30 days are check Q17.
+
+  - id: claim_refusal_rate
+    name: Claim refusal rate
+    question: What share of decided claims does the insurer refuse?
+    source: fct_claim
+    filter: status in ('paid', 'refused')
+    formula: count(status = 'refused') / count(status in ('paid', 'refused'))
+    unit: share
+    tableau: "SUM(IF [Status] = 'refused' THEN 1 ELSE 0 END) / SUM(IF [Status] <> 'open' THEN 1 ELSE 0 END)"
+    reference: Revenue-cycle management indicators (denial rate).
+
+  - id: drug_cost_per_case
+    name: Drug cost per inpatient case
+    question: What do patient-specific drugs cost per stay?
+    source: fct_encounter
+    filter: encounter_class = 'inpatient' and discharged_in_analysis_period
+    formula: sum(drug_cost_eur) / count(encounter_key)
+    unit: euro per case
+    note: Ward stock (fct_ward_stock_issue) is not patient-specific and is allocated in the
+      full-cost model (L5), not here.
+    tableau: "SUM([Drug Cost Eur]) / COUNTD([Encounter Key])"
+    reference: InEK (2016), Kalkulation von Behandlungskosten, Handbuch zur Anwendung in Krankenhäusern, version 4.0 (direct allocation of individual cost items).
+
+  - id: nursing_minutes_per_patient_day
+    name: Nursing minutes per patient day
+    question: How much nursing care does a patient day take?
+    source: fct_nursing_day
+    filter: care date in the analysis period
+    formula: sum(care_minutes) / count(rows)
+    unit: minutes
+    tableau: "SUM([Care Minutes]) / COUNT([Care Date])"
+    reference: Patient classification for nursing workload (for example the German PPR 2.0).
+
+  - id: personnel_cost
+    name: Personnel cost
+    question: What does staff cost per month and cost centre?
+    source: fct_payroll
+    formula: sum(total_cost)
+    unit: euro
+    tableau: "SUM([Total Cost])"
+    reference: Horngren, Datar and Rajan (2015), Cost Accounting - A Managerial Emphasis, 15th ed.
+
+  - id: ledger_actual_cost
+    name: Actual cost (ledger)
+    question: What did each cost centre spend, by cost type and month?
+    source: fct_gl join dim_account
+    filter: account_type <> 'revenue'
+    formula: sum(amount)
+    unit: euro
+    tableau: "SUM(IF [Account Type] <> 'revenue' THEN [Amount] END)"
+    reference: Horngren, Datar and Rajan (2015); budget versus actual follows in L6 (D2).
+
+  # --- Full cost (layer L5) --------------------------------------------------------------
+  - id: cost_per_drg_case
+    name: Cost per DRG case (InEK)
+    question: What does a DRG case cost, in the scope DRG prices are meant to cover?
+    source: fct_case_cost
+    filter: in_drg_scope
+    formula: sum(cost_inek) / count(encounter_key)
+    unit: euro per case
+    note: InEK absorption costing after the reciprocal allocation, without depreciation
+      (investment cost, outside the InEK scope). cost_full includes it.
+    tableau: "SUM(IF [In Drg Scope] THEN [Cost Inek] END) / COUNTD(IF [In Drg Scope] THEN [Encounter Key] END)"
+    reference: InEK (2016), Kalkulation von Behandlungskosten, Handbuch Version 4.0, Kap. 6 and Anlage 5.
+
+  - id: disease_cost_total
+    name: Full cost per disease group
+    question: On which diseases is the cost of the hospital concentrated?
+    source: mart_disease_cost
+    formula: cost_full per disease; cost_share = cost_full / full cost of all DRG cases
+    unit: euro
+    note: A disease group is a DRG without its split by complications (dim_drg.base_drg).
+      Groups under 10 cases count in the total but have no row.
+    tableau: "SUM([Cost Full])"
+    reference: InEK (2016), Kalkulation von Behandlungskosten, Handbuch Version 4.0; Pareto ranking after Juran and Godfrey (1999), Juran's Quality Handbook, 5th ed.
+
+  - id: disease_cost_by_area
+    name: Cost of a case by area of the hospital
+    question: What is the cost of one case made of?
+    source: mart_disease_cost_area
+    formula: mean_cost_full by disease and area
+    unit: euro per case
+    note: Areas fold the InEK cost-centre groups (Anlage 6), for example theatre and anaesthesia.
+    tableau: "SUM([Mean Cost Full])"
+    reference: InEK (2016), Anlage 5 (cost-centre groups x cost-type groups).
+
+  - id: disease_cost_by_complications
+    name: Cost of a case by level of complications
+    question: Why does the same disease cost more in one case than in another?
+    source: mart_disease_cost_level
+    formula: mean_cost_full by disease and complications
+    unit: euro per case
+    tableau: "SUM([Mean Cost Full])"
+    reference: Fetter et al. (1980), Medical Care 18(2 Suppl):1-53; Busse, Geissler, Quentin and Wiley (2011), Diagnosis-Related Groups in Europe.
+
+  - id: cost_matrix_per_case
+    name: InEK cost matrix per DRG case
+    question: Where in the hospital, and on what, is the money of a case spent?
+    source: mart_cost_matrix
+    formula: per_case by cost_centre_group and cost_type_group
+    unit: euro per case
+    tableau: "SUM([Per Case])"
+    reference: InEK (2016), Anlage 5 (cost-centre groups x cost-type groups).
+
+  - id: unused_capacity_cost
+    name: Cost of unused capacity
+    question: How much of the cost of beds, rooms and staff paid for capacity no patient used?
+    source: mart_cost_centre
+    filter: capacity_minutes is not null
+    formula: sum(unused_capacity_cost)
+    unit: euro
+    note: Time-driven activity-based costing; utilisation = used_minutes / capacity_minutes.
+    tableau: "SUM([Unused Capacity Cost])"
+    reference: Kaplan and Anderson (2004), Time-driven activity-based costing, Harvard Business Review 82(11).
+
+  - id: per_diem_deviation
+    name: Deviation of per-diem cost from bottom-up cost
+    question: How wrong would a simple cost per day be for individual cases?
+    source: fct_case_cost
+    filter: in_drg_scope
+    formula: avg(abs(cost_per_diem - cost_inek) / cost_inek)
+    unit: share
+    tableau: "AVG(IF [In Drg Scope] THEN ABS([Cost Per Diem] - [Cost Inek]) / [Cost Inek] END)"
+    reference: Tan, Rutten, van Ineveld, Redekop and Hakkaart-van Roijen (2009), Eur J Health Econ 10(1):39-45.
+
+  - id: costing_reconciliation
+    name: Costing reconciliation difference (S5)
+    question: Does the cost model account for every euro of the ledger?
+    source: mart_cost_reconciliation
+    filter: line_no = 8
+    formula: amount per method (must be 0.00)
+    unit: euro
+    tableau: "SUM(IF [Line No] = 8 THEN [Amount] END)"
+    reference: Success criterion S5 (docs/project.md).
+
+  # --- Budget against actual (layer L6, D2) ---------------------------------------------
+  # mart_budget_variance: one row per month, cost centre and account. The flexible budget
+  # scales the variable lines (decision.yaml budget_variance.variable_accounts) by the
+  # actual activity of the cost centre's driver; fixed lines keep the budget.
+  - id: budget
+    name: Budget
+    question: What did the approved budget plan to spend?
+    source: mart_budget_variance
+    formula: sum(budget)
+    unit: euro
+    tableau: "SUM([Budget])"
+    reference: Horngren, Datar and Rajan (2015), Cost Accounting, 15th ed., ch. 6.
+
+  - id: flexible_budget
+    name: Flexible budget
+    question: What should the actual activity have cost at budgeted rates?
+    source: mart_budget_variance
+    formula: sum(flexible_budget) = sum(budget x actual_activity / planned_activity) on variable lines, sum(budget) on fixed lines
+    unit: euro
+    tableau: "SUM([Flexible Budget])"
+    reference: Horngren, Datar and Rajan (2015), ch. 7.
+
+  - id: volume_variance
+    name: Volume variance
+    question: How much of the gap comes from more or less activity than planned?
+    source: mart_budget_variance
+    formula: sum(flexible_budget - budget)
+    unit: euro
+    note: Sign convention for all variances is actual minus plan, so a positive variance
+      is a cost above plan (unfavourable).
+    tableau: "SUM([Volume Variance])"
+    reference: Horngren, Datar and Rajan (2015), ch. 7 (sales-volume variance, here on cost).
+
+  - id: spending_variance
+    name: Spending variance
+    question: How much more or less was spent than the actual activity justified?
+    source: mart_budget_variance
+    formula: sum(actual - flexible_budget)
+    unit: euro
+    tableau: "SUM([Spending Variance])"
+    reference: Horngren, Datar and Rajan (2015), ch. 7 (flexible-budget variance).
+
+  - id: usage_variance
+    name: Ward-stock usage variance
+    question: Did the wards use more consumables per patient day than planned?
+    source: mart_budget_variance
+    filter: usage_variance is not null (account 6620, variable lines)
+    formula: sum((actual quantity - planned quantity x actual activity / planned activity) x standard price) over the items
+    unit: euro
+    tableau: "SUM([Usage Variance])"
+    reference: Horngren, Datar and Rajan (2015), ch. 7 (efficiency variance).
+
+  - id: price_timing_variance
+    name: Price and timing variance
+    question: What is left of the spending variance after usage?
+    source: mart_budget_variance
+    formula: sum(spending_variance - usage_variance) on lines with a usage variance
+    unit: euro
+    note: Ward stock is topped up on Mondays, Wednesdays and Fridays, so a month's issues
+      cover a slightly different span than its consumption; the residual holds this
+      cut-off as well as any price difference. Read it over several months.
+    tableau: "SUM([Price Timing Variance])"
+    reference: Horngren, Datar and Rajan (2015), ch. 7 (price variance).
+
+  # --- Process times ---------------------------------------------------------------------
+  - id: stat_lab_turnaround_compliance
+    name: STAT laboratory results within 60 minutes
+    question: Does the laboratory report urgent results on time?
+    source: fct_lab_result
+    filter: priority = 'S' and value_type = 'NM'
+    formula: count(stat_within_target) / count(rows)
+    unit: share
+    note: Intra-laboratory turnaround, receipt to report; same as rule R03.
+    tableau: "SUM(IF [Stat Within Target] THEN 1 ELSE 0 END) / SUM(IF NOT ISNULL([Stat Within Target]) THEN 1 ELSE 0 END)"
+    reference: Hawkins (2007), Laboratory turnaround time, Clinical Biochemist Reviews 28(4):179-194.
+
+  - id: imaging_report_turnaround
+    name: Imaging order-to-report time (median)
+    question: How quickly are imaging examinations reported?
+    source: fct_imaging_exam
+    filter: status = 'reported'
+    formula: median(order_to_report_min) by priority
+    unit: minutes
+    tableau: "MEDIAN([Order To Report Min])"
+    reference: Turnaround definitions as in Hawkins (2007), applied to imaging (order, examination, signed report); targets are local service levels.
+
+  - id: discharge_letter_on_time
+    name: Discharge letters signed within 7 days
+    question: Do discharge letters reach the next care provider on time?
+    source: mart_rule_kpi
+    filter: rule_id = 'R06'
+    formula: sum(satisfied) / (sum(satisfied) + sum(violated))
+    unit: share
+    tableau: "SUM([Satisfied]) / (SUM([Satisfied]) + SUM([Violated]))"
+    reference: Kripalani et al. (2007), Deficits in communication and information transfer between hospital-based and primary care physicians, JAMA 297(8):831-841.
+
+  # --- Data quality and interfaces -------------------------------------------------------
+  - id: data_quality_pass_rate
+    name: Data-quality pass rate
+    question: What share of checked records passes each check?
+    source: mart_dq_scorecard
+    formula: 1 - sum(findings) / sum(records)
+    unit: share
+    tableau: "1 - SUM([Findings]) / SUM([Records])"
+    reference: Kahn et al. (2016), A harmonized data quality assessment terminology and framework, eGEMs 4(1):1244.
+
+  - id: data_quality_open_findings
+    name: Findings for data stewards
+    question: How many findings does the platform leave for a person to resolve?
+    source: mart_dq_scorecard
+    formula: sum(needs_action)
+    unit: records
+    tableau: "SUM([Needs Action])"
+    reference: Kahn et al. (2016).
+
+  - id: rule_compliance
+    name: Rule compliance
+    question: How often do the recorded processes follow the business rules?
+    source: mart_rule_kpi
+    formula: sum(satisfied) / (sum(satisfied) + sum(violated)) by rule
+    unit: share
+    tableau: "SUM([Satisfied]) / (SUM([Satisfied]) + SUM([Violated]))"
+    reference: Leucker and Schallhart (2009), A brief account of runtime verification, JLAP 78(5):293-303; Donze and Maler (2010), Robust satisfaction of temporal logic over real-valued signals, FORMATS.
+
+  - id: interface_on_time
+    name: Messages acknowledged within 15 minutes
+    question: Are the interfaces delivering on time?
+    source: mart_interface_daily
+    formula: 1 - sum(r07_breaches) / sum(messages)
+    unit: share
+    tableau: "1 - SUM([R07 Breaches]) / SUM([Messages])"
+    reference: Integration-engine service levels (rule R07); IHE IT Infrastructure Technical Framework.
+
+  - id: interface_latency_p95
+    name: Interface latency, 95th percentile
+    question: How long does a message take from sending to acknowledgement?
+    source: mart_interface_daily
+    formula: max of latency_p95_s per link and day (worst day)
+    unit: seconds
+    tableau: "MAX([Latency P95 S])"
+    reference: Integration-engine monitoring practice.

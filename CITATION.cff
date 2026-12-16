@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this model or its documents, please cite it as below."
+type: software
+title: "Hospital Data Value Chain: a synthetic European hospital, from patient visit to management decision"
+authors:
+  - family-names: Zhu
+    given-names: Leo
+version: 1.0.0
+date-released: 2026-12-16
+license: MIT
+repository-code: "https://github.com/superhammermars688/hospital-data-value-chain"
+url: "https://hospital.leojune688.dev"
+keywords:
+  - hospital costing
+  - diagnosis-related groups
+  - discrete-event simulation
+  - synthetic data
+  - HL7
+  - FHIR
+  - dbt
+  - causal inference

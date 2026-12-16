@@ -1,0 +1,145 @@
+# Columns and tests of the decision platform marts (layer L6) built in dbt: the activity
+# behind the budget, budget against actual (D2) and the key figures (D1). The other
+# modules (D3 to D8) run in Python on these marts and the other marts (src/hdvc/decision/).
+# Methods and references: docs/methods/L6_decisions.md.
+version: 2
+models:
+- name: mart_activity_month
+  description: Actual activity per month, cost centre and driver in the analysis year, counted with the definitions of the activity plan, so that budget and actual compare like with like.
+  columns:
+  - name: month
+    description: First day of the month.
+    data_tests:
+    - not_null
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: driver
+    description: 'patient_days (midnight census of the wards and the ICU), hospital_patient_days (all of them, for catering and laundry), day_cases, ed_visits, clinic_visits (outpatient visits registered in the PAS), or_minutes (room minutes in the main theatres), procedures (catheter laboratory, endoscopy), deliveries (birth admissions), lab_tests (results), exams (reported), or item:<item code> (ward-stock items issued to the unit).'
+    data_tests:
+    - not_null
+  - name: quantity
+    description: Actual quantity.
+    data_tests:
+    - not_null
+
+- name: mart_budget_variance
+  description: 'Budget against actual (D2) per month, cost centre and account: approved budget, flexible budget, actual cost and the variances of Horngren, Datar and Rajan (2015, ch. 7 and 8). Every variance is actual minus plan: positive is unfavourable (more cost), negative favourable. total = volume + spending; for ward-stock items spending = usage + price and timing.'
+  columns:
+  - name: month
+    description: First day of the month.
+    data_tests:
+    - not_null
+  - name: cost_centre
+    description: Finance cost centre (four digits).
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_cost_centre')
+          field: cost_centre
+  - name: cost_centre_name
+    description: Name of the cost centre (fictional hospital).
+  - name: department
+    description: Clinical department of the cost centre, where it belongs to one.
+  - name: account
+    description: General-ledger account (cost type).
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_account')
+          field: account
+  - name: account_label
+    description: Name of the account.
+  - name: account_type
+    description: personnel, material, other or depreciation.
+  - name: cost_behaviour
+    description: variable (the budget follows the activity of the cost centre) or fixed in the short run.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: ['variable', 'fixed']
+  - name: driver
+    description: Activity driver of the cost centre (config/decision.yaml); empty for cost centres without one.
+  - name: planned_activity
+    description: Planned quantity of the driver in the month (activity plan).
+  - name: actual_activity
+    description: Actual quantity of the driver in the month.
+  - name: activity_ratio
+    description: Actual over planned activity, for variable lines.
+  - name: budget
+    description: Approved budget in euro.
+    data_tests:
+    - not_null
+  - name: flexible_budget
+    description: Budget at the actual activity (variable lines), or the budget (fixed lines).
+    data_tests:
+    - not_null
+  - name: actual
+    description: Actual cost from the general ledger in euro.
+    data_tests:
+    - not_null
+  - name: total_variance
+    description: Actual minus budget.
+  - name: volume_variance
+    description: Flexible budget minus budget; the part of the variance explained by more or less activity.
+  - name: spending_variance
+    description: Actual minus flexible budget; more or less cost for the activity achieved.
+  - name: usage_variance
+    description: 'Ward-stock items only: the sum over the items of (actual quantity - planned quantity x activity ratio) x standard price; more or fewer items used per unit of activity.'
+  - name: price_timing_variance
+    description: 'Ward-stock items only: spending minus usage variance. Price changes, and the cut-off between the stock top-ups the platform sees (Monday, Wednesday, Friday, in whole units) and the consumption the ledger posts; list prices are constant in the model, so it is mostly timing and nets out over the year.'
+
+- name: mart_kpi_month
+  description: 'Key figures (D1) per department and for the hospital (department ALL), for each month and for the analysis period, in the definitions of bi/metrics.yaml. Figures with fewer than `small_cell` patients, cases, visits or patient days behind them are suppressed: value, numerator, denominator and count empty, is_suppressed true.'
+  columns:
+  - name: period_type
+    description: month, or year for the whole analysis period.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: ['month', 'year']
+  - name: period
+    description: First day of the month, or of the analysis period.
+    data_tests:
+    - not_null
+  - name: period_label
+    description: YYYY-MM for a month; the year (or the range of months) for the period.
+  - name: department
+    description: Clinical department code, or ALL for the hospital.
+    data_tests:
+    - not_null
+  - name: department_name
+    description: Name of the department (fictional hospital), or Hospital.
+  - name: indicator
+    description: Indicator id, as in bi/metrics.yaml.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values: ['inpatient_discharges', 'average_length_of_stay', 'bed_occupancy', 'emergency_visits',
+                   'case_mix_index', 'readmission_rate_30d', 'median_wait_days', 'outpatient_no_show_rate',
+                   'theatre_minutes_per_case', 'theatre_utilisation', 'cost_per_drg_case']
+  - name: indicator_name
+    description: Name of the indicator.
+  - name: unit
+    description: Unit of the value.
+  - name: sort_order
+    description: Order of the indicators on the dashboards.
+  - name: value
+    description: Value of the indicator (empty when suppressed).
+  - name: numerator
+    description: Numerator of a ratio, or the count (empty when suppressed).
+  - name: denominator
+    description: Denominator of a ratio (empty for counts, medians and suppressed cells).
+  - name: cases
+    description: Patients, cases, visits or patient days behind the figure (empty when suppressed).
+  - name: is_suppressed
+    description: True when fewer than `small_cell` patients, cases, visits or patient days stand behind the figure.
+    data_tests:
+    - not_null

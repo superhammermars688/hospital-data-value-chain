@@ -1,0 +1,31 @@
+{
+  "name": "hospital-data-value-chain-web",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "Leo Zhu",
+  "description": "Website of the Hospital Data Value Chain: a synthetic European hospital from the patient's arrival to the board report.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "echarts": "6.1.0",
+    "marked": "18.4.2",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}
