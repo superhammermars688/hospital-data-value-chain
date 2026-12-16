@@ -4,9 +4,9 @@
 
 What does it cost to treat a disease, and why? What would make patients wait less for surgery? This project answers such questions with a working model of a hospital: patients are treated, thirteen systems record it, the records are cleaned and joined, every euro is traced to the patients, and managers test a change before they make it. All data is synthetic.
 
-**[Open the website](https://hospital.leojune688.dev)** · [Five steps](#five-steps) · [Results in detail](docs/results.md) · [Run it yourself](#run-it-yourself)
+**[Open the website](https://hospital-data-value-chain.vercel.app)** · [Five steps](#five-steps) · [Results in detail](docs/results.md) · [Run it yourself](#run-it-yourself)
 
-[![Home page of the website: where the cost goes, what one case is made of, and why the same disease varies](docs/images/website-home.webp)](https://hospital.leojune688.dev)
+[![Home page of the website: where the cost goes, what one case is made of, and why the same disease varies](docs/images/website-home.webp)](https://hospital-data-value-chain.vercel.app)
 
 ## The right answers are known, so every step is checked
 
@@ -44,7 +44,7 @@ Both open in the free Tableau Public: [cost per disease group](bi/dashboards/drg
 
 | If you want to see | Go to |
 |---|---|
-| the whole story in pictures | the [website](https://hospital.leojune688.dev) |
+| the whole story in pictures | the [website](https://hospital-data-value-chain.vercel.app) |
 | all results with their figures | [Results in detail](docs/results.md) |
 | how cost is worked out | [L5 Full-cost system](docs/methods/L5_costing.md) |
 | how the management questions are answered | [L6 Decision platform](docs/methods/L6_decisions.md) |

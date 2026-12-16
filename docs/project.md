@@ -4,7 +4,7 @@ Hospital Data Value Chain is a working model of how data moves through a hospita
 
 ## Who it is for
 
-- **People in hospital finance and healthcare IT.** They can see the whole chain in a few minutes on the [website](https://hospital.leojune688.dev), without knowing the technical terms.
+- **People in hospital finance and healthcare IT.** They can see the whole chain in a few minutes on the [website](https://hospital-data-value-chain.vercel.app), without knowing the technical terms.
 - **Technical readers.** They find the method behind every figure, its sources, the tests and code they can run.
 
 ## Why a simulated hospital
