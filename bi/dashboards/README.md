@@ -8,8 +8,9 @@ charts.
 | 1 | DRG cost analysis | What does the treatment of a disease cost, and why? | L5 | [01_drg_cost_analysis.md](01_drg_cost_analysis.md) |
 | 2 | Operations overview | When and where do the beds run short, and how many emergency patients will come? | L6 (D1, D3) | [02_operations_overview.md](02_operations_overview.md) |
 
-The website shows a picture of each dashboard, with the workbook to download: the first on the
-cost page, the second on the page about the beds (D1). Budget against actual (D2) and the
+Both are published on Tableau Public: [DRG cost analysis](https://public.tableau.com/views/DRGcostanalysis/DRGcostanalysis?:showVizHome=no),
+[operations overview](https://public.tableau.com/views/Operationsoverview_17974395499810/Operationsoverview?:showVizHome=no).
+The website has [a page about them](https://www.leojune688.dev/hospital/dashboards/) (D-066). Budget against actual (D2) and the
 checks of the data platform (L4) are shown on the website and have no dashboard of their own
 (D-061).
 
@@ -29,6 +30,8 @@ work by hand. A workbook whose rows and layout have not changed is left alone.
 - Only Tableau itself can show whether a workbook opens and looks right. Both were opened and
   checked in Tableau Public 2026.3.2, and the pictures on the website were taken there. After
   a change of the layout this has to be done again.
+- They are published by hand: open the workbook in Tableau Public and save it there under the
+  same name. After a new run with other figures this has to be done again.
 
 ## Rules for both dashboards
 

@@ -4,7 +4,7 @@
 
 What does it cost to treat a disease, and why? What would make patients wait less for surgery? This project answers such questions with a working model of a hospital: patients are treated, thirteen systems record it, the records are cleaned and joined, every euro is traced to the patients, and managers test a change before they make it. All data is synthetic.
 
-**[Open the website](https://www.leojune688.dev/hospital/)** · [Five steps](#five-steps) · [Results in detail](docs/results.md) · [Run it yourself](#run-it-yourself)
+**[Open the website](https://www.leojune688.dev/hospital/)** · [Tableau dashboards](https://www.leojune688.dev/hospital/dashboards/) · [Five steps](#five-steps) · [Results in detail](docs/results.md) · [Run it yourself](#run-it-yourself)
 
 [![Home page of the website: where the cost goes, what one case is made of, and why the same disease varies](docs/images/website-home.webp)](https://www.leojune688.dev/hospital/)
 
@@ -28,17 +28,17 @@ In a real hospital nobody knows how many errors are in the data. Here they were 
 
 Leiden stands for the MSc in Computer Science at Leiden University. The order of the work comes from practice in hospital finance and IT: agree on the data standard first, define every figure once, follow the cost from the department to the activity and the disease.
 
-## Two dashboards
+## Two Tableau dashboards
 
 **What does treatment cost, and why?** 15 of 84 disease groups make up half of the cost of inpatient stays and day cases. Surgery after a hip fracture costs 1.6 times as much as a planned hip replacement, and the ward makes the difference.
 
-![Tableau dashboard of the cost per disease group: where the cost goes, what one case is made of, and why the same disease varies](web/public/tableau/drg-cost-analysis.webp)
+[![Tableau dashboard of the cost per disease group: where the cost goes, what one case is made of, and why the same disease varies](web/public/tableau/drg-cost-analysis.webp)](https://public.tableau.com/views/DRGcostanalysis/DRGcostanalysis?:showVizHome=no)
 
 **When and where do the beds run short?** On average 80% of the beds are in use, but 90% in January and 92% in February. Geriatrics is at 85% or more in eleven months of the year.
 
-![Tableau dashboard of the operations overview: when the beds run short, in which departments, and how many emergency patients to expect](web/public/tableau/operations-overview.webp)
+[![Tableau dashboard of the operations overview: when the beds run short, in which departments, and how many emergency patients to expect](web/public/tableau/operations-overview.webp)](https://public.tableau.com/views/Operationsoverview_17974395499810/Operationsoverview?:showVizHome=no)
 
-Both open in the free Tableau Public: [cost per disease group](bi/dashboards/drg_cost_analysis/drg_cost_analysis.twbx), [operations overview](bi/dashboards/operations_overview/operations_overview.twbx).
+Click a picture to open the dashboard in the browser. [What they show and how they are made](https://www.leojune688.dev/hospital/dashboards/) · workbooks: [cost per disease group](bi/dashboards/drg_cost_analysis/drg_cost_analysis.twbx), [operations overview](bi/dashboards/operations_overview/operations_overview.twbx)
 
 ## Find your way around
 

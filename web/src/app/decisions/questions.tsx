@@ -10,7 +10,8 @@ import { FORECAST, LAST_FORECAST, MODEL_GAP, OVERTIME, WAIT_OPTIONS } from "@/li
 import { date, fmt, month, words } from "@/lib/format";
 import { DEPARTMENTS, SPECIALTIES } from "@/lib/labels";
 import { MEASURES } from "@/lib/scenarios";
-import { asset, repoFile } from "@/lib/site";
+import { dashboard } from "@/lib/dashboards";
+import { repoFile } from "@/lib/site";
 import cost from "@data/cost.json";
 import data from "@data/decisions.json";
 import site from "@data/site.json";
@@ -111,7 +112,7 @@ export type Panel = { id: string; title: string; summary: string; meta?: string;
 export type Question = { picture: ReactNode; wide?: boolean; more: Panel[] };
 
 // D1
-const DASHBOARD = asset("/tableau/operations-overview.webp");
+const DASHBOARD = dashboard("beds");
 const MONTHS = monthly.filter((m) => m.indicator === "bed_occupancy").map((m) => m.period).sort();
 const beds = d1.beds;
 /** A share of beds that the dashboard colours: 85% or more, in whole percent as it is shown. */
@@ -126,18 +127,18 @@ export function q1(): Question {
       {/* The part of the dashboard that answers the question; its title says what the page has just said, its forecast is D3. */}
       <div className="overflow-hidden rounded-2xl bg-white p-2 shadow-lg ring-1 ring-black/[0.06]">
         <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Picture of the dashboard">
-          <a href={DASHBOARD} aria-label="Open the picture of the whole Tableau dashboard" className="block min-w-[54rem] lg:min-w-0">
-            <img src={DASHBOARD} width={2100} height={1500} decoding="async" className="h-auto w-full object-cover"
+          <Link href="/dashboards/#beds" prefetch={false} aria-label="Go to the Tableau dashboard about beds" className="block min-w-[54rem] lg:min-w-0">
+            <img src={DASHBOARD.picture} width={2100} height={1500} decoding="async" className="h-auto w-full object-cover"
               style={{ aspectRatio: "2100 / 854", objectPosition: "0 18.9%" }}
               alt={`Tableau dashboard "Operations overview: when and where the beds run short". Five key figures; the share of beds in use by month, with ${beds.short_months.map((m) => m.month).join(" and ")} at 90% or more; and the same share by department and month, with ${beds.fullest.toLowerCase()} at 85% or more in ${words(beds.tight_months)} months. The numbers are in the first panel below.`} />
-          </a>
+          </Link>
         </div>
       </div>
       <p className="mt-2 text-xs leading-relaxed text-muted sm:hidden">Swipe sideways to see the whole picture.</p>
       <p className="mt-2.5 text-sm leading-relaxed text-muted">
-        A Tableau dashboard, written by the model itself. Click it to see all of it,
-        or <a className="text-accent underline" href={repoFile("bi/dashboards/operations_overview/operations_overview.twbx")}>get the workbook</a>. It
-        holds totals only, no single case.
+        Part of a Tableau dashboard. Open it on the page about
+        the <Link className="text-accent underline" href="/dashboards/#beds">Tableau dashboards</Link> and click a department: the
+        figures change to this department.
       </p>
     </>,
     more: [

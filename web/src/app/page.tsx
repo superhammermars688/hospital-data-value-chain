@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CostDashboard from "@/components/CostDashboard";
+import { DashboardCards } from "@/components/Dashboards";
 import { Container, Section } from "@/components/ui";
 import { Eyebrow, StepMap } from "@/components/story";
 import { DISEASES, GROUPS_ALL, GROUPS_HALF, areaCost, disease, level, levelDots, simpleCaseBars } from "@/lib/cost";
@@ -8,9 +9,10 @@ import { fmt } from "@/lib/format";
 import { BASIS, SITE } from "@/lib/site";
 import site from "@data/site.json";
 
-// The overview answers three questions, one screen each: what the project does, with its result in
-// one picture and three findings; how it is built, step by step, with the method of each step and
-// what comes from the MSc at Leiden and what from practice; and what the data and the method are.
+// The overview answers four questions, one screen each: what the project does, with its result in
+// one picture and three findings; what its Tableau dashboards answer; how it is built, step by step,
+// with the method of each step and what comes from the MSc at Leiden and what from practice; and
+// what the data and the method are.
 // Everything else is one click away.
 
 const ROWS = 8;
@@ -68,7 +70,11 @@ export default function Home() {
       </div>
 
       <Container>
-        <Section id="steps" title="Five steps: methods from study, lessons from practice" className="pt-10">
+        <Section id="tableau" eyebrow="Dashboards" title="Two Tableau dashboards to click through" className="pt-12">
+          <DashboardCards />
+        </Section>
+
+        <Section id="steps" title="Five steps: methods from study, lessons from practice" className="pt-8">
           <StepMap />
         </Section>
 

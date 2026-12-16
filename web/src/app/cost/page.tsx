@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BarChart, Heatmap, SankeyChart, ScatterChart, type Point } from "@/components/charts/Charts";
 import CostDashboard from "@/components/CostDashboard";
 import { Callout, ChartCard, Container, DataTable, Section, Verdict } from "@/components/ui";
@@ -7,7 +8,8 @@ import { C } from "@/lib/chart";
 import { fmt } from "@/lib/format";
 import { CENTRE_COLOR, MIN_CELL, group } from "@/lib/cohort";
 import { DISEASES, GROUPS_ALL, GROUPS_HALF, areaShare, caseBars, disease, level, levelDots } from "@/lib/cost";
-import { asset, repoFile } from "@/lib/site";
+import { dashboard } from "@/lib/dashboards";
+import { repoFile } from "@/lib/site";
 import data from "@data/cost.json";
 import site from "@data/site.json";
 
@@ -29,7 +31,7 @@ type Capacity = { cost_centre_code: string; cost_centre_name: string; capacity_k
 type Phys = { cost_centre: string; booked: number; costing: number; truth: number };
 
 // A picture, not an embedded view: an embedded one would load scripts from another server (D-061).
-const TABLEAU_PICTURE = asset("/tableau/drg-cost-analysis.webp");
+const TABLEAU = dashboard("cost");
 
 const METHODS = ["inek_direct", "inek_step_down", "inek_reciprocal", "tdabc"];
 const CASE_TYPE: Record<string, string> = { inpatient: "Inpatient stays", "day case": "Day cases", emergency: "Emergency visits without admission", outpatient: "Outpatient clinic visits" };
@@ -251,16 +253,15 @@ export default function CostPage() {
               <Eyebrow>In Tableau</Eyebrow>
               <h2 id="tableau-title" className="mt-3 font-display text-3xl font-semibold leading-tight text-ink sm:text-[2.125rem]">The same analysis as a Tableau dashboard</h2>
               <p className="mt-4 text-[1.0625rem] leading-relaxed">
-                The model writes this workbook itself, from the same figures. It opens in the free Tableau Public
-                app: <a className="text-accent underline" href={repoFile("bi/dashboards/drg_cost_analysis/drg_cost_analysis.twbx")}>get the workbook</a>.
+                The same figures in Tableau: point at a disease, and it is marked in all three charts. The page about
+                the <Link className="text-accent underline" href="/dashboards/#cost">Tableau dashboards</Link> opens it and shows how it is made.
               </p>
-              <p className="mt-3 text-sm text-muted">Click the picture to enlarge it. The workbook holds totals and means only, no single case.</p>
+              <p className="mt-3 text-sm text-muted">It holds totals and means only, no single case.</p>
             </div>
-            <a href={TABLEAU_PICTURE} aria-label="Open the picture of the Tableau dashboard in full size"
+            <Link href="/dashboards/#cost" prefetch={false} aria-label="Go to the Tableau dashboard about cost"
               className="block overflow-hidden rounded-2xl bg-white p-2 shadow-sm ring-1 ring-black/[0.06] transition-shadow hover:shadow-md">
-              <img src={TABLEAU_PICTURE} width={2100} height={1500} loading="lazy" decoding="async" className="h-auto w-full"
-                alt={`Tableau dashboard "DRG cost analysis: what treatment costs, and why" with three charts: the full cost of the ${GROUPS_HALF} largest disease groups, the mean cost of one case by area of the hospital, and the mean cost of one case by level of complications.`} />
-            </a>
+              <img src={TABLEAU.picture} width={2100} height={1500} loading="lazy" decoding="async" className="h-auto w-full" alt={TABLEAU.alt} />
+            </Link>
           </div>
         </section>
       </Container>

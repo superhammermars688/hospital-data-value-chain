@@ -78,6 +78,8 @@ three charts.
 picture of this dashboard in Tableau Public 2026.3.2. It has to be taken again when a new run
 of the model changes the figures.
 
+**Published.** https://public.tableau.com/views/DRGcostanalysis/DRGcostanalysis?:showVizHome=no
+
 ## Checks
 
 - Chart 1 shows 15 disease groups. The largest is pneumonia: 1,046 cases, €5.8 million,

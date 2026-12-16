@@ -110,7 +110,9 @@ from the data, so a new run of the model changes it together with the charts.
 
 **Picture.** `web/public/tableau/operations-overview.webp` shows the dashboard as Tableau Public
 2026.3.2 draws it, in one and a half times its size. The website has it on the page about the
-beds (D1), with the workbook to download.
+dashboards and on the page about the beds (D1).
+
+**Published.** https://public.tableau.com/views/Operationsoverview_17974395499810/Operationsoverview?:showVizHome=no
 
 ## Checks
 

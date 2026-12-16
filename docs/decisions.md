@@ -309,6 +309,15 @@ A page with all eleven indicators for every department would be a report, and a 
 - **Both workbooks from code.** One module knows the file format, and each dashboard has a module with its data and layout. Tests compare the figures with the website. Both workbooks were opened and checked in Tableau Public 2026.3.2.
 - **On the website, the dashboard is the answer to D1.** Its picture takes the place of the eleven indicators, which are folded below it with the beds of every department by month. The text above the picture says in two sentences when and where the beds run short.
 
+## D-066 The dashboards are published and have a page of their own
+
+A picture shows what a dashboard looks like, but not what it does. The dashboards were also two clicks away from the home page.
+
+- **Published on Tableau Public.** Both dashboards open in the browser, without an account or a download. The published workbooks are the files in `bi/dashboards/`.
+- **One page for both.** It gives each dashboard its question, its answer, what it shows and what it helps to decide. The home page leads to it before the five steps, and the cost page and the page about the beds (D1) link to it.
+- **Still no embedded view.** The website loads nothing from Tableau. A link opens the dashboard in a new tab (D-061).
+- **Published by hand.** After a new run with other figures, both workbooks have to be published again and both pictures taken again.
+
 ## References
 
 - van der Aalst, W. M. P. (2016). *Process Mining: Data Science in Action* (2nd ed.). Springer.
