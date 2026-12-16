@@ -10,7 +10,7 @@ import { FORECAST, LAST_FORECAST, MODEL_GAP, OVERTIME, WAIT_OPTIONS } from "@/li
 import { date, fmt, month, words } from "@/lib/format";
 import { DEPARTMENTS, SPECIALTIES } from "@/lib/labels";
 import { MEASURES } from "@/lib/scenarios";
-import { repoFile } from "@/lib/site";
+import { asset, repoFile } from "@/lib/site";
 import cost from "@data/cost.json";
 import data from "@data/decisions.json";
 import site from "@data/site.json";
@@ -111,7 +111,7 @@ export type Panel = { id: string; title: string; summary: string; meta?: string;
 export type Question = { picture: ReactNode; wide?: boolean; more: Panel[] };
 
 // D1
-const DASHBOARD = "/tableau/operations-overview.webp";
+const DASHBOARD = asset("/tableau/operations-overview.webp");
 const MONTHS = monthly.filter((m) => m.indicator === "bed_occupancy").map((m) => m.period).sort();
 const beds = d1.beds;
 /** A share of beds that the dashboard colours: 85% or more, in whole percent as it is shown. */

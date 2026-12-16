@@ -7,7 +7,7 @@ import { C } from "@/lib/chart";
 import { fmt } from "@/lib/format";
 import { CENTRE_COLOR, MIN_CELL, group } from "@/lib/cohort";
 import { DISEASES, GROUPS_ALL, GROUPS_HALF, areaShare, caseBars, disease, level, levelDots } from "@/lib/cost";
-import { repoFile } from "@/lib/site";
+import { asset, repoFile } from "@/lib/site";
 import data from "@data/cost.json";
 import site from "@data/site.json";
 
@@ -29,7 +29,7 @@ type Capacity = { cost_centre_code: string; cost_centre_name: string; capacity_k
 type Phys = { cost_centre: string; booked: number; costing: number; truth: number };
 
 // A picture, not an embedded view: an embedded one would load scripts from another server (D-061).
-const TABLEAU_PICTURE = "/tableau/drg-cost-analysis.webp";
+const TABLEAU_PICTURE = asset("/tableau/drg-cost-analysis.webp");
 
 const METHODS = ["inek_direct", "inek_step_down", "inek_reciprocal", "tdabc"];
 const CASE_TYPE: Record<string, string> = { inpatient: "Inpatient stays", "day case": "Day cases", emergency: "Emergency visits without admission", outpatient: "Outpatient clinic visits" };

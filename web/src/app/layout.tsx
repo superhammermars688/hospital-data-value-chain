@@ -3,7 +3,7 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import OpenOnHash from "@/components/OpenOnHash";
 import { SiteFooter, SiteHeader } from "@/components/Site";
-import { SITE } from "@/lib/site";
+import { asset, SITE } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 // Headlines and key figures. Both fonts are downloaded at build time and served with the pages.
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   // As on the author's own site: these search engines are asked to stay away.
   other: { baiduspider: noindex, sogouspider: noindex, "360spider": noindex, bytespider: noindex, yisouspider: noindex },
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: asset("/favicon.svg") },
 };
 
 export const viewport: Viewport = { themeColor: "#0b1b33", width: "device-width", initialScale: 1 };

@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "NEXT_PUBLIC_BASE_PATH=/hospital npm run build && mv out hospital && mkdir out && mv hospital out/ && cp out/hospital/404.html out/",
+  "redirects": [{ "source": "/((?!hospital/|hospital$|_next/).*)", "destination": "/hospital/$1", "permanent": false }]
+}

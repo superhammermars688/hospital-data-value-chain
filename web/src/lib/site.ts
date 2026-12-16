@@ -6,7 +6,7 @@ export const SITE = {
   tagline: "A synthetic European hospital, from the patient’s arrival to the board report",
   author: "Leo Zhu",
   authorUrl: "https://www.leojune688.dev",
-  url: "https://hospital-data-value-chain.vercel.app",
+  url: "https://www.leojune688.dev/hospital",
   repo: "https://github.com/superhammermars688/hospital-data-value-chain",
   licenceCode: "MIT",
   licenceContent: "CC BY 4.0",
@@ -27,6 +27,11 @@ export const NAV = [
   { href: "/methods/", label: "Methods", layer: "", step: 0 },
   { href: "/privacy/", label: "Data and privacy", layer: "", step: 0 },
 ] as const;
+
+/** Address of a file in public/. Next.js adds the base path to pages and scripts, not to plain images. */
+export function asset(path: string): string {
+  return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
+}
 
 export function repoFile(path: string): string {
   return `${SITE.repo}/blob/main/${path}`;
