@@ -56,7 +56,7 @@ Some choices behind the pages. The interface map is a flow diagram from sending 
 
 All but the last are checked before any file is written. The tests (`tests/test_web_export.py`) also scan every file for record, visit and insurance numbers, dates of birth, times of a single person and message texts.
 
-Such checks, and reading the pages against the reports, found three errors in the export (D-058): the emergency visit that leads to a stay was missing from the stay's cost, the delivery count left out the deliveries that were refused at first and delivered after the error was resolved, and the raw layer counted two bookkeeping tables of the loader. The model itself had two errors that the pages made visible (D-055, D-056).
+Other tests compare the pages with the reports of the run (D-058).
 
 **Disease groups.** The example of the site is a group of patients, not a patient (D-059). A group is the stays discharged in 2025 with a coded principal diagnosis and a kind of admission, as the data platform holds them after coding: hip fracture (ICD-10 S72, emergency, 357 stays), heart attack (I21, emergency, 545), normal birth (O80, labour and delivery, 1,253) and planned hip replacement (M16, elective, 455). The pathway comes from the event log of process mining (D7): for each step, the share of the group's cases that had it and the median time from the first event of the case; a step that fewer than 10 cases had is left out. Every count covers at least 10 cases: a smaller category is merged with its neighbour (age bands) or into "Other" (DRGs), and a sending system with fewer than 10 cases is left out; means, medians and quantiles are taken over the whole group.
 
@@ -104,8 +104,6 @@ The checks below were run on the built site, served locally. "Compressed" means 
 | "Synthetic data and Methodology" button | On every page, at the top |
 
 S7 asks for performance and accessibility of at least 90. Both are met when the pages are served compressed; the web host sends them compressed. Lighthouse figures vary from run to run by a few points.
-
-Every page was also read on screen at desktop and phone width, and the figures quoted in its text were checked against the reports of the run (see D-055 to D-058).
 
 ## 7. Reproducibility
 

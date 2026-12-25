@@ -7,7 +7,7 @@ import site from "@data/site.json";
 
 export const metadata: Metadata = {
   title: "Data and privacy",
-  description: "Every record is synthetic: how the data is made, why it is not personal data, the privacy controls the platform shows anyway, and what this website collects (nothing).",
+  description: "Every record is synthetic: how the data is made, why it is not personal data, the privacy controls the platform shows anyway, and that the site itself collects nothing.",
 };
 
 export default function PrivacyPage() {

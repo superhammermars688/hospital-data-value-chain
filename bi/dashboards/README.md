@@ -27,11 +27,8 @@ work by hand. A workbook whose rows and layout have not changed is left alone.
   (`pip install -e ".[tableau]"`).
 - `tests/test_tableau_export.py` checks that the published workbooks fit the code and the rows,
   that their figures are those of the website, and that no count is below 10.
-- Only Tableau itself can show whether a workbook opens and looks right. Both were opened and
-  checked in Tableau Public 2026.3.2, and the pictures on the website were taken there. After
-  a change of the layout this has to be done again.
-- They are published by hand: open the workbook in Tableau Public and save it there under the
-  same name. After a new run with other figures this has to be done again.
+- Both workbooks open in Tableau Public 2026.3.2. They are published by opening them there and
+  saving them under the same name; the pictures on the website were taken there.
 
 ## Rules for both dashboards
 

@@ -24,7 +24,6 @@ export const metadata: Metadata = {
     images: [{ url: "/share.png", width: 1280, height: 640, alt: "How a hospital's data becomes a decision: the five steps and the cost of the largest disease groups" }],
   },
   twitter: { card: "summary_large_image" },
-  // As on the author's own site: these search engines are asked to stay away.
   other: { baiduspider: noindex, sogouspider: noindex, "360spider": noindex, bytespider: noindex, yisouspider: noindex },
   icons: { icon: asset("/favicon.svg") },
 };

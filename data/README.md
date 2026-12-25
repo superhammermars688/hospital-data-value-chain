@@ -6,8 +6,8 @@ Generated data is not stored in the repository. Create it with:
 
 ```bash
 hdvc run --scale demo     # one winter month (January 2025), L1 to L6, about 1.5 minutes
-hdvc run --scale full     # the year 2025, L1 to L6, about 10 minutes and 9 GB of memory
-hdvc scenarios --scale full   # the what-if scenarios (D8), after a full run, about 3 minutes
+hdvc run --scale full     # the year 2025, L1 to L6, 10 to 15 minutes and 9 GB of memory
+hdvc scenarios --scale full   # the what-if scenarios (D8), after a full run, 3 to 4 minutes
 ```
 
 ## Layout

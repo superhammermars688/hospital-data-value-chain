@@ -51,7 +51,7 @@ The website shows the output of one run of the model as static pages. It shows g
 ## References
 
 - Article 29 Data Protection Working Party (2014). *Opinion 05/2014 on Anonymisation Techniques* (WP216).
-- European Data Protection Board (2025). *Guidelines 01/2025 on Pseudonymisation*.
+- European Data Protection Board (2025). *Guidelines 01/2025 on Pseudonymisation*, version for public consultation, January 2025.
 - Hundepool, A., Domingo-Ferrer, J., Franconi, L., Giessing, S., Schulte Nordholt, E., Spicer, K., & de Wolf, P.-P. (2012). *Statistical Disclosure Control*. Wiley.
 - Regulation (EU) 2016/679 (General Data Protection Regulation), Recital 26 and Articles 4, 5, 9 and 25.
 - Regulation (EU) 2025/327 on the European Health Data Space.

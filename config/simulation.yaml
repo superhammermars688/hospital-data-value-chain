@@ -68,7 +68,8 @@ population:
   outpatient_visits_per_patient: 2.4
   outpatient_inpatient_overlap: 0.25     # share of outpatient visits by people who also have a stay
 
-# Planted truths: known effects that later layers must find (plan section 6.1).
+# Planted truths: known effects that later layers must find
+# (docs/methods/L1_simulation.md, section 8).
 planted:
   # Some outpatient clinics send a text message before the appointment (time and place
   # only, to patients who agreed to it). The multiplier acts on the probability of a missed

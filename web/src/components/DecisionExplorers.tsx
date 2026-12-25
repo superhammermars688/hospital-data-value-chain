@@ -130,7 +130,7 @@ export type Setting = { sessions: number; booking_fill: number; cost: number; wa
 const SPEC: [keyof FrontRow, string][] = [["sessions_OBG", "Obstetrics and gynaecology"], ["sessions_ORT", "Orthopaedics"],
   ["sessions_SUR", "General surgery"], ["sessions_URO", "Urology"]];
 
-/** Opens with today's number of sessions booked as full as possible: the change D5 and D8 recommend. */
+/** Opens with today's number of sessions booked as full as possible: the change D5 points to and D8 tests. */
 export function ParetoExplorer({ front, current }: { front: FrontRow[]; current: Setting }) {
   const sorted = useMemo(() => [...front].sort((a, b) => a.cost - b.cost), [front]);
   const start = useMemo(() => sorted.reduce((best, f, i) =>

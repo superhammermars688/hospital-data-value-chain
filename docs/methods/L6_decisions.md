@@ -290,7 +290,7 @@ Two Tableau dashboards belong to the model (`bi/dashboards/`); `hdvc export-tabl
 
 ## 11. Reproducibility
 
-Every query has an explicit order; sums of money are decimal; the bootstrap, NSGA-II, the solver (one thread, fixed seed) and the network (one thread per training, deterministic algorithms, fixed seeds) are seeded. Two runs with the same seed give the same tables. At full scale L6 takes about 2.5 minutes on an 8-core laptop, of which the network trainings take 2; D8 takes about 3.5 minutes more (15 simulation runs, four at a time).
+Every query has an explicit order; sums of money are decimal; the bootstrap, NSGA-II, the solver (one thread, fixed seed) and the network (one thread per training, deterministic algorithms, fixed seeds) are seeded. Two runs with the same seed give the same tables. At full scale L6 takes about 2.5 minutes on an 8-core laptop, of which the network trainings take 2; D8 takes about 3 to 4 minutes more (15 simulation runs, four at a time).
 
 ## 12. Limitations
 
@@ -333,5 +333,5 @@ Every query has an explicit order; sums of money are decimal; the bootstrap, NSG
 - Mans, R. S., van der Aalst, W. M. P., & Vanwersch, R. J. B. (2015). *Process Mining in Healthcare: Evaluating and Exploiting Operational Healthcare Processes*. Springer.
 - NHS England (2021). *2021/22 National Tariff Payment System*, Annex DtC: Guidance on best practice tariffs, section 10.2 (fragility hip fracture). https://www.england.nhs.uk/wp-content/uploads/2021/03/21-22NT_Annex-DtC-Best-practice-tariffs.pdf
 - NICE (2011). *Hip fracture: management*. Clinical guideline CG124 (last updated 2023). https://www.nice.org.uk/guidance/cg124
-- Roodman, D., MacKinnon, J. G., Nielsen, M. Ø., & Webb, M. D. (2019). Fast and wild: Bootstrap inference in Stata using boottest. *Stata Journal*, 19(1), 4–60.
+- Roodman, D., Nielsen, M. Ø., MacKinnon, J. G., & Webb, M. D. (2019). Fast and wild: Bootstrap inference in Stata using boottest. *Stata Journal*, 19(1), 4–60.
 - Webb, M. D. (2023). Reworking wild bootstrap-based inference for clustered errors. *Canadian Journal of Economics*, 56(3), 839–858.

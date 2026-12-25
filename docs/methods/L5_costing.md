@@ -85,7 +85,7 @@ Each account is mapped to an InEK cost-type group, as Anlage 4.1 (pp. 243–247)
 | 7, 8 | Medical and non-medical infrastructure | Maintenance of medical equipment 7200 (7); administration, service staff, energy, cleaning, IT, insurance (8) |
 | dep | Depreciation | 7600, 7610, 7620 |
 
-Costs that reach a direct cost centre through allocation become group 7 (from medical infrastructure: pharmacy, sterile supply, medical records) or group 8 (from non-medical infrastructure), whatever their account (Anlage 4.1, introduction). Depreciation stays its own group, *dep*: InEK leaves investment costs out (Anlage 2, p. 239), because in Germany the federal states pay for investment and DRG revenue for operating costs. The model keeps both views (D-038): the *full cost* includes depreciation and reconciles with the whole ledger, the *InEK cost* leaves it out.
+Costs that reach a direct cost centre through allocation become group 7 (from medical infrastructure: pharmacy, sterile supply, medical records) or group 8 (from non-medical infrastructure), whatever their account (Anlage 4.1, introduction). Depreciation stays its own group, *dep*: InEK leaves investment costs out (Anlage 2, p. 239), because in Germany the federal states pay for investment and DRG payments for operating costs. The model keeps both views (D-038): the *full cost* includes depreciation and reconciles with the whole ledger, the *InEK cost* leaves it out.
 
 ## 4. Step 2: indirect cost centres to direct ones
 

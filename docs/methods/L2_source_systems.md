@@ -63,15 +63,15 @@ Code: `src/hdvc/sources/`, one module per system. Output: `data/<scale>/sources/
 
 ## 4. Planted defects
 
-The defects follow the data-quality categories of Kahn et al. (2016): *conformance* (values in the wrong format or unit), *completeness* (values missing) and *plausibility* (values that are present and well-formed but wrong).
+The defects follow the data-quality categories of Kahn et al. (2016): *conformance* (values in the wrong format or code), *completeness* (values missing) and *plausibility* (values that are present and well-formed but wrong).
 
 | Defect | System, table | Category | What happens | Rate | Count (full) |
 |---|---|---|---|---:|---:|
 | Duplicate patient | PAS, patients | plausibility | A returning patient is registered again under a new MRN: an exact copy, or with the insurance number missing, the birth date one day off, or day and month swapped | 1.2% | 1,311 |
 | Late discharge entry | PAS, visits | plausibility | The discharge is entered 1 to 72 hours late, and the entry time is stored as the discharge time | 2.0% | 615 |
 | Missing discharge time | PAS, visits | completeness | Discharge date without a time of day | 0.3% | 92 |
-| Unlinked laboratory patient | LIS, lab_patients | completeness | A paper request is registered without the MRN | 3.0% | 4,701 |
-| Unit error | LIS, results | conformance | Glucose reported in mg/dL but labelled mmol/L | 0.4% of glucose | 98 |
+| Unlinked laboratory patient | LIS, lab_patients | conformance | A paper request is registered without the MRN | 3.0% | 4,701 |
+| Unit error | LIS, results | plausibility | Glucose reported in mg/dL but labelled mmol/L | 0.4% of glucose | 98 |
 | Duplicate result | LIS, results | plausibility | A result is transmitted twice | 0.2% | 1,695 |
 | Missing principal diagnosis | EPR, diagnoses | completeness | No diagnosis of a stay is marked as principal | 1.0% | 201 |
 | Missing incision time | Theatre, or_cases | completeness | Incision time not documented | 1.0% | 138 |

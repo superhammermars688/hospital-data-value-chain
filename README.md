@@ -75,7 +75,7 @@ hdvc run --scale full              # the full year, 10 to 15 minutes and 9 GB of
 hdvc platform --scale full         # rebuild the data platform, costing and decisions on a finished run
 hdvc costing --scale full          # rebuild only the cost model, about 20 seconds
 hdvc decide --scale full           # rebuild only the decisions, about 2.5 minutes
-hdvc scenarios --scale full        # the what-if scenarios: 15 re-runs of the simulation, about 3 minutes
+hdvc scenarios --scale full        # the what-if scenarios: 15 re-runs of the simulation, 3 to 4 minutes
 hdvc validate-hl7 --scale full     # strict check of every HL7 message (optional, about one hour)
 hdvc export-web --scale full       # the data of the website (web/data/), about 15 seconds
 hdvc export-tableau --scale full   # the two Tableau workbooks; needs pip install -e ".[tableau]"
@@ -102,4 +102,4 @@ It is one invented hospital and one year, and many settings are assumptions. Sta
 
 [Leo Zhu](https://www.leojune688.dev): model design, parameter choices and validation. Built with AI coding tools.
 
-Code: [MIT](LICENSE). Documents and synthetic data: [CC BY 4.0](LICENSE-DATA). Code systems of third parties (ICD-10, LOINC, UCUM, DICOM) are not covered; see the [third-party notices](THIRD_PARTY_NOTICES.md).
+Code and configuration: [MIT](LICENSE). Documents, images, workbooks and synthetic data: [CC BY 4.0](LICENSE-DATA). Code systems and standards of third parties (ICD-10, INN, LOINC, UCUM, DICOM, HL7, FHIR) are not covered; see the [third-party notices](THIRD_PARTY_NOTICES.md).

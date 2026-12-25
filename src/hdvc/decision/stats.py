@@ -6,8 +6,8 @@ too often; the restricted wild cluster bootstrap keeps the size close to the nom
 level (Cameron, Gelbach and Miller, 2008), and Webb's six-point weights avoid the coarse
 distribution of the Rademacher weights with so few clusters (Webb, 2023; MacKinnon,
 Nielsen and Webb, 2023). Bootstrap statistics are computed from cluster-level sums, so a
-bootstrap replication costs a few operations on G x G matrices (Roodman, MacKinnon,
-Nielsen and Webb, 2019). Confidence intervals invert the bootstrap test.
+bootstrap replication costs a few operations on G x G matrices (Roodman, Nielsen,
+MacKinnon and Webb, 2019). Confidence intervals invert the bootstrap test.
 """
 
 from __future__ import annotations

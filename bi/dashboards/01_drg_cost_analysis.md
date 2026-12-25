@@ -75,8 +75,7 @@ The dashboard has a fixed size of 1400 x 1000 pixels. Pointing at a disease mark
 three charts.
 
 **Picture on the website.** The cost page shows `web/public/tableau/drg-cost-analysis.webp`, a
-picture of this dashboard in Tableau Public 2026.3.2. It has to be taken again when a new run
-of the model changes the figures.
+picture of this dashboard in Tableau Public 2026.3.2.
 
 **Published.** https://public.tableau.com/views/DRGcostanalysis/DRGcostanalysis?:showVizHome=no
 

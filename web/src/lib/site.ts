@@ -36,11 +36,8 @@ export function asset(path: string): string {
   return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
 }
 
-/**
- * Is the repository public? While it is private, no page links to it or sends a reader there: the methods
- * are then read on the methods page. Set it to true on the day the repository becomes public.
- */
-export const CODE_PUBLIC: boolean = false;
+/** Links from the site to the repository. When off, the methods are read on the methods page. */
+export const CODE_PUBLIC: boolean = true;
 
 export function repoFile(path: string): string {
   return `${SITE.repo}/blob/main/${path}`;

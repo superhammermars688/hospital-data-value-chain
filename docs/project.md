@@ -75,7 +75,7 @@ Product names are public market context only. No vendor's data model or design i
 ## Reproducibility
 
 - One start number (2025). Each module draws from its own random stream, so a change in one module does not shift the draws of another.
-- Two scales: `demo` (one winter month, about 1.5 minutes) and `full` (the year 2025, about 10 minutes).
+- Two scales: `demo` (one winter month, about 1.5 minutes) and `full` (the year 2025, 10 to 15 minutes).
 - Every run writes a SHA-256 hash of every file and one combined hash. The website, the results and the dashboards show the run they come from.
 
 ## How it was made

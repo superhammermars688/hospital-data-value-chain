@@ -314,5 +314,5 @@ Unit tests (`tests/test_integration.py`) cover escaping and parsing, the Lindley
 - IHE International (2025). *IHE Radiology (RAD) Technical Framework, Volume 2*, Revision 23.0 (RAD-2; acknowledgements, Section 2.4.4). https://profiles.ihe.net/RAD/
 - Lindley, D. V. (1952). The theory of queues with a single server. *Mathematical Proceedings of the Cambridge Philosophical Society*, 48(2), 277–289. https://doi.org/10.1017/S0305004100027638
 - Nictiz. *FHIR Profiling Guidelines for FHIR R4* (zib and nl-core profiles). https://informatiestandaarden.nictiz.nl/wiki/FHIR:V1.0_FHIR_Profiling_Guidelines_R4
-- Sozialgesetzbuch, Fünftes Buch (SGB V), § 373: Festlegungen zur Interoperabilität in Krankenhäusern. https://www.gesetze-im-internet.de/sgb_5/__373.html
+- Sozialgesetzbuch, Fünftes Buch (SGB V), § 373: Spezifikationen zu den offenen und standardisierten Schnittstellen für informationstechnische Systeme in Krankenhäusern und in der pflegerischen Versorgung; Gebühren und Auslagen; Verordnungsermächtigung. https://www.gesetze-im-internet.de/sgb_5/__373.html
 - Software: `hl7apy` 1.3.5, CRS4 (MIT licence), https://github.com/crs4/hl7apy; `jsonschema-rs` (MIT licence), https://github.com/Stranger6667/jsonschema.

@@ -41,7 +41,7 @@ No value in this register comes from a real hospital, an employer or any non-pub
 | | |
 |---|---|
 | Supports | Occupancy of ward beds. |
-| Sources | ✓ Eurostat, *Inpatient curative care bed occupancy rate*, dataset `hlth_co_bedoc`. ✓ OECD/European Commission, *Health at a Glance: Europe 2024*: EU average curative-care occupancy 66% in 2022, 74% on average over 2012–2019; 80% or more in Ireland and Portugal. ✓ Bagust, Place and Posnett (1999): the risk of bed shortages for emergency admissions rises sharply above about 85% occupancy. |
+| Sources | ✓ Eurostat, *Inpatient curative care bed occupancy rate*, dataset `hlth_co_bedoc`. ✓ OECD/European Commission, *Health at a Glance: Europe 2024*: EU average curative-care occupancy 66% in 2022, 74% on average over 2012–2019; 80% or more in Ireland and Portugal. ✓ Bagust, Place and Posnett (1999): a risk of bed shortages for emergency admissions is discernible above about 85% occupancy, and regular shortages can be expected from 90%. |
 | How the band was set | **A**: 0.70 to 0.88. A busy general hospital sits above the national mean, which includes small and rural hospitals, and below the range where bed crises become frequent. |
 
 ### C-04 Emergency care

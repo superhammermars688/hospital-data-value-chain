@@ -249,7 +249,7 @@ S4 is met at full scale as well. Q01 counts duplicate records. Of its 69 misses,
 - Christen, P. (2012). *Data Matching: Concepts and Techniques for Record Linkage, Entity Resolution, and Duplicate Detection*. Springer.
 - Dempster, A. P., Laird, N. M., & Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. *Journal of the Royal Statistical Society B*, 39(1), 1–38.
 - Donzé, A., & Maler, O. (2010). Robust satisfaction of temporal logic over real-valued signals. *FORMATS 2010*, LNCS 6246, 92–106.
-- European Data Protection Board (2025). *Guidelines 01/2025 on Pseudonymisation*.
+- European Data Protection Board (2025). *Guidelines 01/2025 on Pseudonymisation*, version for public consultation, January 2025.
 - Fainekos, G. E., & Pappas, G. J. (2009). Robustness of temporal logic specifications for continuous-time signals. *Theoretical Computer Science*, 410(42), 4262–4291.
 - Fellegi, I. P., & Sunter, A. B. (1969). A theory for record linkage. *Journal of the American Statistical Association*, 64(328), 1183–1210. https://doi.org/10.1080/01621459.1969.10501049
 - Hawkins, R. C. (2007). Laboratory turnaround time. *Clinical Biochemist Reviews*, 28(4), 179–194.

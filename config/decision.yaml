@@ -16,7 +16,7 @@ indicators:
 # budget scales the variable lines of the budget to the actual activity of their cost
 # centre; personnel, energy, contracts and depreciation are fixed in the short run.
 # Ward-stock items (account 6620) have quantities and standard prices, so their
-# spending variance is split into a usage and a price variance.
+# spending variance is split into a usage and a price-and-timing variance.
 budget_variance:
   drivers:                         # cost centre (clinical code or kind) -> activity driver
     ward: patient_days
@@ -121,7 +121,7 @@ process:
 # {factor: x} multiplies. Every scenario uses the same seeds as the baseline (common
 # random numbers). One theatre room is five elective sessions a week: the simulator
 # opens rooms for whole working days. The booking-fill scenario tests the setting the
-# D5 front recommends (fuller sessions), which the simulation can represent exactly.
+# D5 front points to (fuller sessions), which the simulation can represent exactly.
 scenarios:
   replications: 3
   seed_offset: 2000

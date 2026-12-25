@@ -738,7 +738,7 @@ export function q8(): Question {
             <Callout title="Reading the scenarios">
               Theatre capacity shortens the queue; it does not add volume, because the demand is the same. One room fewer has
               no steady state: the booked demand exceeds what 25 sessions hold, and the queue grows all year. Fuller booking
-              works, as D5 recommends. Shorter stays relieve the emergency side: fewer days with full units, fewer admitted
+              works, as D5 expects. Shorter stays relieve the emergency side: fewer days with full units, fewer admitted
               patients waiting for a bed. This agrees with <Link className="text-accent underline" href="/decisions/d4/">D4</Link>: the medical wards are limited by beds, not by theatre time.{" "}
               {CODE_PUBLIC && <>Method: <a className="text-accent underline" href={repoFile("docs/methods/L6_decisions.md")}>L6 decisions</a>. </>}The{" "}
               <Link className="text-accent underline" href={CODE_PUBLIC ? "/methods/" : "/methods/#l6"}>methods page</Link> lists every source.

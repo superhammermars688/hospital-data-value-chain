@@ -1,6 +1,6 @@
 # Design decisions
 
-Each entry records one choice in the design of the model, with its reason. The code and the documents refer to the entries by number; a number that is missing here concerned the organisation of the work.
+Each entry records one choice in the design of the model, with its reason. The code and the documents refer to the entries by number. The numbers are not consecutive.
 
 ## D-002 A fictional hospital, without names
 
@@ -274,7 +274,7 @@ Method document: `docs/methods/L7_website.md`.
 
 ## D-062 The evaluated change is appointment reminders
 
-The causal question (D6) asks whether text message reminders help patients keep their appointments. Reasons: patients gain from the change that is evaluated; trials have studied it (Gurol-Urganci et al., 2013), so the size of the planted effect can be compared with published evidence; and the platform holds every appointment with its outcome, so the evaluation rests on single visits rather than on stock issues.
+The causal question (D6) asks whether text message reminders help patients keep their appointments. Reasons: patients gain from the change that is evaluated; trials have studied it (Gurol-Urganci et al., 2013), so the size of the planted effect can be compared with published evidence; and the platform holds every appointment with its outcome, so the evaluation rests on single visits.
 
 - **The planted effect is set low.** The review includes eight trials. In its comparison of a message with no reminder (seven studies), 79% of patients attended with a message and 68% without one, about a third fewer missed appointments, on evidence of low to moderate quality. The model plants a quarter fewer (6.0% to 4.5%), as the average over all appointments of the four clinics, with or without a message. No trial result is used beyond this.
 - **Privacy.** In the scenario the message gives only the time and the place of the appointment, no speciality and no reason, and it goes only to patients who agreed to it. The model does not simulate who agreed.
@@ -306,17 +306,16 @@ A page with all eleven indicators for every department would be a report, and a 
 - **Levels from a published study.** The colours change at 85% and at 90% of beds in use (Bagust, Place & Posnett, 1999). The study simulated a pool of 200 beds for emergency patients and looked at the average over a long time, so for a single month or department the levels are a guide and not a limit.
 - **Counts in the file, shares in Tableau.** A click on a department must give the right shares, and a mean of shares would not. The data are therefore counts, and Tableau divides their sums. In some departments fewer than 10 patients a month come back as an emergency, so these counts are given for the year, and only the beds by month (D-059).
 - **No cost on this dashboard.** What treatment costs, and why, is the subject of the other one.
-- **Both workbooks from code.** One module knows the file format, and each dashboard has a module with its data and layout. Tests compare the figures with the website. Both workbooks were opened and checked in Tableau Public 2026.3.2.
+- **Both workbooks from code.** One module knows the file format, and each dashboard has a module with its data and layout. Tests compare the figures with the website.
 - **On the website, the dashboard is the answer to D1.** Its picture takes the place of the eleven indicators, which are folded below it with the beds of every department by month. The text above the picture says in two sentences when and where the beds run short.
 
 ## D-066 The dashboards are published and have a page of their own
 
-A picture shows what a dashboard looks like, but not what it does. The dashboards were also two clicks away from the home page.
+A picture shows what a dashboard looks like, but not what it does.
 
 - **Published on Tableau Public.** Both dashboards open in the browser, without an account or a download. The published workbooks are the files in `bi/dashboards/`.
 - **One page for both.** It gives each dashboard its question, its answer, what it shows and what it helps to decide. The home page leads to it before the five steps, and the cost page and the page about the beds (D1) link to it.
 - **Still no embedded view.** The website loads nothing from Tableau. A link opens the dashboard in a new tab (D-061).
-- **Published by hand.** After a new run with other figures, both workbooks have to be published again and both pictures taken again.
 
 ## References
 
@@ -351,5 +350,5 @@ A picture shows what a dashboard looks like, but not what it does. The dashboard
 - NEMA. *DICOM PS3.5: Data Structures and Encoding*, Annex B (UIDs). https://www.dicomstandard.org
 - NZa (2023). *Beleidsregel Kostprijsmodel zorgproducten medisch-specialistische zorg*, BR/REG-23152. Staatscourant 2023, 12816.
 - Regulation (EU) 2016/679 (General Data Protection Regulation), Article 5.
-- Roodman, D., MacKinnon, J. G., Nielsen, M. Ø., & Webb, M. D. (2019). Fast and wild: Bootstrap inference in Stata using boottest. *Stata Journal*, 19(1), 4–60.
+- Roodman, D., Nielsen, M. Ø., MacKinnon, J. G., & Webb, M. D. (2019). Fast and wild: Bootstrap inference in Stata using boottest. *Stata Journal*, 19(1), 4–60.
 - Webb, M. D. (2023). Reworking wild bootstrap-based inference for clustered errors. *Canadian Journal of Economics*, 56(3), 839–858.

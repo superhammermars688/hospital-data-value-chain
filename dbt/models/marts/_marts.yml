@@ -233,7 +233,7 @@ models:
   - name: sex
     description: Administrative sex (F, M).
   - name: region
-    description: Residence region (fictional, R01 ... R12).
+    description: Residence region (fictional, R01 ... R14).
   - name: insurer
     description: Health insurer (fictional).
   - name: n_records
