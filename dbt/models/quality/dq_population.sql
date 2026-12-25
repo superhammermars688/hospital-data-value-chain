@@ -11,7 +11,7 @@ pop as (
         where encounter_class in ('inpatient', 'day case') and discharge_event_utc is not null
     union all select 'Q03', 'pas', discharge_event_utc from enc where discharge_event_utc is not null
     union all select 'Q04', 'lis', min(collected_utc) from lab group by lis_patient_id
-    union all select 'Q05', 'lis', resulted_utc from lab where loinc = '2345-7'
+    union all select 'Q05', 'lis', resulted_utc from lab where loinc = '14749-6'
     union all select 'Q06', 'lis', resulted_utc from lab
     union all select 'Q07', 'epr', discharge_event_utc from enc where encounter_class = 'inpatient' and status = 'finished'
     union all select 'Q08', 'theatre', patient_in_utc from orc

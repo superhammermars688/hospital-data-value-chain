@@ -10,7 +10,7 @@ link as (select lis_patient_id, visit_no, mrn from {{ ref('lab_patient_link') }}
 x as (
     select r.*, coalesce(r.visit_no, link.visit_no) as visit_key_src, coalesce(r.mrn, link.mrn) as mrn_src,
            case when r.visit_no is not null then 'message' when link.visit_no is not null then 'platform linkage' end as encounter_link,
-           (r.loinc = '2345-7' and r.unit = 'mmol/L' and r.value_numeric > {{ var('glucose_mmol_l_max') }}) as unit_error
+           (r.loinc = '14749-6' and r.unit = 'mmol/L' and r.value_numeric > {{ var('glucose_mmol_l_max') }}) as unit_error
     from r left join link using (lis_patient_id)
     where r.occurrence = 1
 ),

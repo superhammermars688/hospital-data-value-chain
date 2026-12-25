@@ -128,7 +128,7 @@ The model plants facts that later layers must recover without seeing the truth:
 
 ## 9. Reproducibility
 
-One master seed (2025). Each module draws from its own named stream: the name is hashed with SHA-256 into the spawn key of a NumPy `SeedSequence` (`src/hdvc/rng.py`). Changing one module does not shift the random numbers of another. Each file's SHA-256 hash is written to `manifest.json` together with a combined hash; two full runs give the same combined hash (`513ee03e9b32…` for version 1.0.0), and a test checks this for the demo scale.
+One master seed (2025). Each module draws from its own named stream: the name is hashed with SHA-256 into the spawn key of a NumPy `SeedSequence` (`src/hdvc/rng.py`). Changing one module does not shift the random numbers of another. Each data file's SHA-256 hash is written to `manifest.json` together with a combined hash; with the same library versions, two full runs give the same combined hash (`3394d0bb6153…` for version 1.0.0), also in another folder, and a test checks this for the demo scale.
 
 ## 10. Verification and validation
 

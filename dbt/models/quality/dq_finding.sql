@@ -63,7 +63,7 @@ q05 as (
            'glucose ' || value_raw || ' ' || unit || ' (plausible maximum {{ var("glucose_mmol_l_max") }}); read as mg/dL: ' ||
            round(value_numeric / {{ var('glucose_mg_per_mmol') }}, 1) || ' mmol/L', 'corrected'
     from lab
-    where loinc = '2345-7' and unit = 'mmol/L' and value_numeric > {{ var('glucose_mmol_l_max') }}
+    where loinc = '14749-6' and unit = 'mmol/L' and value_numeric > {{ var('glucose_mmol_l_max') }}
 ),
 q06 as (
     select 'Q06', 'lis', 'results', {{ lab_result_key('specimen_id', 'loinc', 'resulted_utc') }},

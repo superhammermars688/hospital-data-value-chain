@@ -1,6 +1,6 @@
 # Results in detail
 
-The figures behind the [README](../README.md): the full year 2025, model run `513ee03e9b32`. Every figure is written by the model; the method documents explain how. The website shows the same results as pictures.
+The figures behind the [README](../README.md): the full year 2025, model run `3394d0bb6153`. Every figure is written by the model; the method documents explain how. The website shows the same results as pictures.
 
 ## The hospital
 

@@ -317,6 +317,18 @@ A picture shows what a dashboard looks like, but not what it does.
 - **One page for both.** It gives each dashboard its question, its answer, what it shows and what it helps to decide. The home page leads to it before the five steps, and the cost page and the page about the beds (D1) link to it.
 - **Still no embedded view.** The website loads nothing from Tableau. A link opens the dashboard in a new tab (D-061).
 
+## D-067 The glucose code fits its unit
+
+The laboratory reports glucose in mmol/L, an amount of substance per volume. The LOINC code used at first, 2345-7, stands for a mass per volume, as in mg/dL. The code is now 14749-6, glucose in moles per volume in serum or plasma. The full year was run again and all HL7 messages were validated again. The code stands in the source data, so the run has a new number; no result has changed.
+
+## D-068 The same run has the same number in every folder
+
+The run number is a hash over the data files of a run. It also covered a working file of dbt, the tool that builds the data platform, and dbt writes the path of the project folder into that file. In another folder the same run therefore had another number.
+
+- **Working files are left out.** The number now covers the data files only.
+- **The test uses a second folder.** It runs the model again from a copy of the project in another folder and compares every file.
+- **The library versions still count.** Another version of a library can write the same rows into a file with other bytes. The number is therefore only the same with the same versions, and the text now says so.
+
 ## References
 
 - van der Aalst, W. M. P. (2016). *Process Mining: Data Science in Action* (2nd ed.). Springer.

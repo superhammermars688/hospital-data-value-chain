@@ -200,8 +200,8 @@ export default function MethodsPage() {
         <Section id="reproduce" title={CODE_PUBLIC ? "Reproduce every number" : "Every number can be reproduced"}
           intro={<p>
             Every number on this site comes from one run of the model, and for the what-if scenarios from {fmt.int(decisions.d8.scenarios.length * decisions.d8.replications)} more
-            runs of the simulation. The export step writes them; nothing is typed in by hand. The run is deterministic: the same configuration and seed give the same files, byte for byte, and so the same
-            run hash; the test suite checks this.
+            runs of the simulation. The export step writes them; nothing is typed in by hand. The run is deterministic: the same configuration, seed and library versions give the same files, byte for byte,
+            and so the same run hash; the test suite checks this.
           </p>}>
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
             <div className="rounded-lg border border-line bg-plane p-5">

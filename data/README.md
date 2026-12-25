@@ -46,7 +46,7 @@ data/<scale>/
 ├── scenarios/      after `hdvc scenarios`: every replication and the summary of the D8 scenarios
 ├── reports/        validation.md, integration.md, platform.md, costing.md, decision.md (and .json);
 │                   scenarios.md after `hdvc scenarios`; hl7_strict.md after `hdvc validate-hl7`
-└── manifest.json   SHA-256 hash of every file and a combined hash (scenarios/ is not included)
+└── manifest.json   SHA-256 hash of every data file and a combined hash (without scenarios/ and platform/dbt/)
 ```
 
 ## Rules for using the data
@@ -56,4 +56,4 @@ data/<scale>/
 - The analysis window is the calendar year 2025. The simulation starts earlier (warm-up), and the extract is taken 14 days after the window; use the window for annual figures.
 - Times: see `docs/methods/L2_source_systems.md` for each system's clock (local time, UTC or ISO strings with offset).
 
-The same seed and model version always give the same files; compare the combined hash in `manifest.json`.
+The same seed, model version and library versions always give the same files; compare the combined hash in `manifest.json`.

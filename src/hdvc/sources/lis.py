@@ -100,7 +100,7 @@ def build(ctx: Context) -> None:
     res["ref_high"] = res["loinc"].map(lambda c: tests[c].get("ref", [None, None])[1])
     res = res.reset_index(drop=True)
     res["result_id"] = sequential_ids("R", len(res), 10, 1)
-    glucose = res.index[res["loinc"] == "2345-7"]
+    glucose = res.index[res["loinc"] == "14749-6"]
     bad = glucose[rng.random(len(glucose)) < rates["lis_unit_error"]]
     for i in bad:
         res.at[i, "value_numeric"] = round(res.at[i, "value_numeric"] * MGDL_PER_MMOLL_GLUCOSE, 0)

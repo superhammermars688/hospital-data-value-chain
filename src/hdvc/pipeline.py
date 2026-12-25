@@ -13,7 +13,8 @@ Layout under data/<scale>/:
     decision/                 decision platform (L6): forecasts, schedule, Pareto front, causal
                               estimates, process-mining tables (Parquet and CSV)
     reports/                  validation, integration, platform, costing and decision reports
-    manifest.json             every file with its row count (or size) and SHA-256 hash
+    manifest.json             every data file with its row count (or size) and SHA-256 hash; dbt's
+                              working files are left out, because they hold local paths
     scenarios/                written by `hdvc scenarios` (D8) only; outside the manifest, which
                               describes one run
 """
@@ -59,11 +60,16 @@ def messages_sha256(integration: Path) -> str:
 
 
 def manifest(base: Path) -> dict:
+    """Hash every data file of a run, and all of them together into the run number.
+
+    dbt's working folder is left out: dbt writes the path of the project folder into its files,
+    and the same run must have the same number wherever the project stands.
+    """
     import pyarrow.parquet as pq
 
     files = {}
     data = [p for p in base.rglob("*") if p.is_file() and not p.name.startswith("._")
-            and p.relative_to(base).parts[0] != "scenarios"
+            and p.relative_to(base).parts[0] != "scenarios" and p.relative_to(base).parts[:2] != ("platform", "dbt")
             and (p.suffix in (".parquet", ".csv") or p.name.endswith(".ndjson.gz") or p.parent.name == "fhir")]
     for p in sorted(data, key=lambda q: str(q.relative_to(base))):
         entry = {"rows": pq.ParquetFile(p).metadata.num_rows} if p.suffix == ".parquet" else {"bytes": p.stat().st_size}

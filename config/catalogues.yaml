@@ -211,7 +211,7 @@ lab_tests:
   "2823-3": {label: Potassium, unit: mmol/L, normal: [4.2, 0.35], abnormal: [5.7, 0.5], ref: [3.5, 5.1], floor: 2.0, cost: 0.6}
   "2160-0": {label: Creatinine, unit: mg/dL, normal: [0.9, 0.18], abnormal: [2.3, 0.8], ref: [0.6, 1.2], floor: 0.2, cost: 0.7}
   "1988-5": {label: C-reactive protein, unit: mg/L, normal: [3.0, 2.0], abnormal: [95, 55], ref: [0.0, 5.0], floor: 0.1, cost: 1.8}
-  "2345-7": {label: Glucose, unit: mmol/L, normal: [5.4, 0.7], abnormal: [12.5, 4.0], ref: [3.9, 7.8], floor: 1.5, cost: 0.5, repeat_minutes: 240}
+  "14749-6": {label: Glucose, unit: mmol/L, normal: [5.4, 0.7], abnormal: [12.5, 4.0], ref: [3.9, 7.8], floor: 1.5, cost: 0.5, repeat_minutes: 240}
   "10839-9": {label: Troponin I (cardiac), unit: ng/mL, normal: [0.012, 0.006], abnormal: [2.8, 2.2], ref: [0.0, 0.04], floor: 0.001, cost: 6.5, repeat_minutes: 180}
   "33762-6": {label: NT-proBNP, unit: pg/mL, normal: [130, 70], abnormal: [4800, 3200], ref: [0, 300], floor: 5, cost: 14.0}
   "6301-6": {label: INR, unit: "{INR}", normal: [1.0, 0.07], abnormal: [2.4, 0.6], ref: [0.8, 1.2], floor: 0.7, cost: 1.2}
@@ -237,18 +237,18 @@ lab_profiles:
   cardiac_light: {first: ["718-7", "2823-3", "2160-0", "6301-6"], follow: [], interval: 0, abnormal: 0.1}
   sepsis: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "2524-7", "33959-8", "600-7", "600-7"], follow: ["718-7", "6690-2", "777-3", "2160-0", "1988-5", "2524-7"], interval: 1, abnormal: 0.55}
   sepsis_light: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "33959-8", "600-7"], follow: ["718-7", "6690-2", "2160-0", "1988-5"], interval: 2, abnormal: 0.4}
-  diabetes: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "2345-7", "4548-4"], follow: ["2345-7", "2345-7", "2345-7", "2823-3"], interval: 1, abnormal: 0.45}
-  renal: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "2345-7"], follow: ["2951-2", "2823-3", "2160-0"], interval: 1, abnormal: 0.5}
+  diabetes: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "14749-6", "4548-4"], follow: ["14749-6", "14749-6", "14749-6", "2823-3"], interval: 1, abnormal: 0.45}
+  renal: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "14749-6"], follow: ["2951-2", "2823-3", "2160-0"], interval: 1, abnormal: 0.5}
   gi_bleed: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "6301-6", "14979-9"], follow: ["718-7", "718-7"], interval: 1, abnormal: 0.45}
   pancreas: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "3040-3", "1920-8", "1742-6", "1975-2"], follow: ["6690-2", "2160-0", "1988-5", "3040-3"], interval: 1, abnormal: 0.5}
   liver: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1920-8", "1742-6", "1975-2", "1751-7", "6301-6"], follow: ["718-7", "2951-2", "2160-0", "1975-2", "6301-6"], interval: 2, abnormal: 0.5}
-  stroke: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "2345-7", "6301-6", "14979-9", "4548-4"], follow: ["718-7", "2951-2", "2160-0", "1988-5"], interval: 2, abnormal: 0.25}
-  neuro: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "2345-7"], follow: ["2951-2"], interval: 3, abnormal: 0.15}
+  stroke: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "14749-6", "6301-6", "14979-9", "4548-4"], follow: ["718-7", "2951-2", "2160-0", "1988-5"], interval: 2, abnormal: 0.25}
+  neuro: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "14749-6"], follow: ["2951-2"], interval: 3, abnormal: 0.15}
   geriatric: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "1988-5", "3016-3", "1751-7"], follow: ["718-7", "2951-2", "2823-3", "2160-0"], interval: 3, abnormal: 0.3}
   preop: {first: ["718-7", "6690-2", "777-3", "2951-2", "2823-3", "2160-0", "6301-6", "14979-9"], follow: ["718-7", "1988-5"], interval: 2, abnormal: 0.12}
   obstetric: {first: ["718-7", "777-3"], follow: ["718-7"], interval: 2, abnormal: 0.1}
   paed: {first: ["718-7", "6690-2", "777-3", "1988-5"], follow: ["1988-5"], interval: 2, abnormal: 0.3}
-  ed: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "1988-5", "2345-7"], follow: [], interval: 0, abnormal: 0.2}
+  ed: {first: ["718-7", "6690-2", "2951-2", "2823-3", "2160-0", "1988-5", "14749-6"], follow: [], interval: 0, abnormal: 0.2}
   outpatient: {first: ["718-7", "2951-2", "2823-3", "2160-0", "1988-5"], follow: [], interval: 0, abnormal: 0.12}
 
 # Drugs: fictional code, International Nonproprietary Name (INN), dose unit, a
