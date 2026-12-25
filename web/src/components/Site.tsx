@@ -1,6 +1,6 @@
 import Link from "next/link";
 import NavLinks from "./NavLinks";
-import { BASIS, SITE, repoFile } from "@/lib/site";
+import { BASIS, CODE_PUBLIC, SITE, repoFile } from "@/lib/site";
 import site from "@data/site.json";
 
 /** Leads from every page to the two statements on the home page: all data is generated, the method is published. */
@@ -59,13 +59,13 @@ export function SiteFooter() {
             <a className="text-accent-dark hover:underline" href={SITE.authorUrl}>{SITE.author}</a>. Built with AI coding tools.
           </p>
           <p>
-            Code {SITE.licenceCode}; documents and data {SITE.licenceContent}. Model version {site.version},
+            {CODE_PUBLIC ? `Code ${SITE.licenceCode}; documents` : "Documents"} and data {SITE.licenceContent}. Model version {site.version},
             scale <span className="font-mono">{site.scale}</span>, run <span className="font-mono">{site.manifest}</span>.
           </p>
         </div>
         <ul className="space-y-2">
-          <li><a className="text-accent-dark hover:underline" href={SITE.repo}>Source code and documents</a></li>
-          <li><a className="text-accent-dark hover:underline" href={repoFile("docs/project.md")}>About the project</a></li>
+          {CODE_PUBLIC && <li><a className="text-accent-dark hover:underline" href={SITE.repo}>Source code and documents</a></li>}
+          {CODE_PUBLIC && <li><a className="text-accent-dark hover:underline" href={repoFile("docs/project.md")}>About the project</a></li>}
           <li><Link className="text-accent-dark hover:underline" href="/privacy/">Data and privacy</Link></li>
           <li><Link className="text-accent-dark hover:underline" href="/methods/">Methods and references</Link></li>
         </ul>

@@ -6,7 +6,7 @@ import { DeepDive, Insight, PlainMethods, Specialists, StepHero, StepPager } fro
 import { C } from "@/lib/chart";
 import { SYSTEM_SHORT } from "@/lib/glossary";
 import { date, fmt, million } from "@/lib/format";
-import { repoFile } from "@/lib/site";
+import { MethodDocument } from "@/components/Repo";
 import data from "@data/integration.json";
 import site from "@data/site.json";
 
@@ -182,7 +182,7 @@ export default function IntegrationPage() {
 
       <Specialists title="How it is built and checked"
         intro={<>The hub is a model, written in Python, of an integration engine such as Rhapsody, Mirth Connect or Cloverleaf. The
-          method and its references are in the <a className="text-accent underline" href={repoFile("docs/methods/L3_integration.md")}>L3 method document</a>.</>}>
+          method and its references are in the <MethodDocument layer="L3" file="L3_integration.md" />.</>}>
         <DeepDive id="anatomy" title="Inside a message: one event, two standards" meta={`${anatomy.length} kinds of message`}
           summary="The structure of each kind of message in HL7 v2, and the FHIR resource for the same event.">
           <p className="mb-4 max-w-3xl text-sm leading-relaxed">

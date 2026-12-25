@@ -4,7 +4,7 @@ import { Callout, Container, DataTable, PageHeader, Section, StatGrid, StatTile,
 import { STEPS, step } from "@/lib/chain";
 import { curly, fmt } from "@/lib/format";
 import { mdInline } from "@/lib/markdown";
-import { repoFile, SITE } from "@/lib/site";
+import { CODE_PUBLIC, repoFile, SITE } from "@/lib/site";
 import decisions from "@data/decisions.json";
 import data from "@data/methods.json";
 import site from "@data/site.json";
@@ -64,9 +64,10 @@ export default function MethodsPage() {
         title="How each layer works, and where its methods come from"
         lead={<p>
           The methods come from published papers, handbooks and standards. {SITE.author} chose and combined them, drawing on
-          experience in hospital finance and IT; the result is no company’s model. Every layer has a method document in the repository: the problem, the published method it follows, how it is
-          built, how it is checked against the truth of the simulation, and its references. This page gives the summary of
-          each; the documents themselves hold the detail.
+          experience in hospital finance and IT; the result is no company’s model. Every layer has a method document{CODE_PUBLIC ? " in the repository" : ""}: the problem, the published method it follows, how it is
+          built, how it is checked against the truth of the simulation, and its references. This page gives the summary {CODE_PUBLIC
+            ? "of each; the documents themselves hold the detail."
+            : "and the references of each."}
         </p>}
       >
         <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-2 text-sm">
@@ -85,7 +86,7 @@ export default function MethodsPage() {
       <Container>
         <div className="pt-10">
           <StatGrid cols={4}>
-            <StatTile label="Method documents" value={fmt.int(layers.length)} note="One per layer, in docs/methods/" />
+            <StatTile label="Method documents" value={fmt.int(layers.length)} note={CODE_PUBLIC ? "One per layer, in docs/methods/" : "One per layer"} />
             <StatTile label="References" value={fmt.int(uniqueRefs)} note="Distinct sources cited by the method documents" />
             <StatTile label="Design decisions" value={fmt.int(data.decisions.count)} note="Each with its reason" />
             <StatTile label="Leiden courses and thesis" value={fmt.int(courses.length)} note="Where the method fits the problem" />
@@ -151,7 +152,7 @@ export default function MethodsPage() {
                     <h3 className="mt-1 text-xl font-semibold tracking-tight text-ink">{l.title.replace(/^L\d\s+/, "")}</h3>
                     <Html as="p" className="mt-3 max-w-3xl leading-relaxed" html={mdInline(l.summary)} />
                     <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-                      <a className="font-medium text-accent hover:underline" href={repoFile(l.file)}>Read the method document</a>
+                      {CODE_PUBLIC && <a className="font-medium text-accent hover:underline" href={repoFile(l.file)}>Read the method document</a>}
                       {page && <Link className="font-medium text-accent hover:underline" href={page.href}>See it on the site: {page.label}</Link>}
                     </div>
                     <details className="group mt-4 max-w-3xl">
@@ -196,7 +197,7 @@ export default function MethodsPage() {
           ]} />
         </Section>
 
-        <Section id="reproduce" title="Reproduce every number"
+        <Section id="reproduce" title={CODE_PUBLIC ? "Reproduce every number" : "Every number can be reproduced"}
           intro={<p>
             Every number on this site comes from one run of the model, and for the what-if scenarios from {fmt.int(decisions.d8.scenarios.length * decisions.d8.replications)} more
             runs of the simulation. The export step writes them; nothing is typed in by hand. The run is deterministic: the same configuration and seed give the same files, byte for byte, and so the same
@@ -214,9 +215,9 @@ export default function MethodsPage() {
             <Callout title="This site">
               Model version {site.version}, scale <span className="font-mono">{site.scale}</span>, run{" "}
               <span className="font-mono">{site.manifest}</span> (the start of a SHA‑256 hash over every data file the run
-              wrote). The <a className="text-accent underline" href={repoFile(data.decisions.file)}>design decisions</a> list
+              wrote). {CODE_PUBLIC && <>The <a className="text-accent underline" href={repoFile(data.decisions.file)}>design decisions</a> list
               {" "}{fmt.int(data.decisions.count)} choices with their reasons; the <a className="text-accent underline" href={SITE.repo}>repository</a> holds
-              the code, the tests and the documents.
+              the code, the tests and the documents.</>}
             </Callout>
           </div>
         </Section>

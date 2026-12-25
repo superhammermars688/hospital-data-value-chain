@@ -250,3 +250,7 @@ def test_disease_costs_add_up_and_cover_enough_cases():
     for base in (r["base_drg"] for r in rows[:half]):
         shown = sum(a["mean_cost_full"] for a in d["areas"] if a["base_drg"] == base)
         assert 0.98 * mean[base] <= shown <= mean[base] + 0.07, base
+
+
+def test_the_website_carries_the_third_party_notices():
+    assert (ROOT / "web/public/third-party-notices.txt").read_bytes() == (ROOT / "THIRD_PARTY_NOTICES.md").read_bytes()

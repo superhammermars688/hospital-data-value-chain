@@ -9,7 +9,8 @@ import { fmt, million } from "@/lib/format";
 import { SYSTEM_SHORT } from "@/lib/glossary";
 import { DEFECTS } from "@/lib/labels";
 import { STEP, hoursTo } from "@/lib/pathway";
-import { repoFile } from "@/lib/site";
+import { RepoLink } from "@/components/Repo";
+import { CODE_PUBLIC, repoFile } from "@/lib/site";
 import decisions from "@data/decisions.json";
 import data from "@data/journeys.json";
 import site from "@data/site.json";
@@ -181,14 +182,17 @@ export default function JourneyPage() {
       </Container>
 
       <Specialists title="How it is built and checked"
-        intro={<>The methods and their references are in the <a className="text-accent underline" href={repoFile("docs/methods/L1_simulation.md")}>L1 simulation</a> and{" "}
-          <a className="text-accent underline" href={repoFile("docs/methods/L2_source_systems.md")}>L2 source systems</a> documents.</>}>
+        intro={CODE_PUBLIC
+          ? <>The methods and their references are in the <a className="text-accent underline" href={repoFile("docs/methods/L1_simulation.md")}>L1 simulation</a> and{" "}
+            <a className="text-accent underline" href={repoFile("docs/methods/L2_source_systems.md")}>L2 source systems</a> documents.</>
+          : <>The methods and their references are on the methods page, in the parts <Link className="text-accent underline" href="/methods/#l1">L1</Link> and{" "}
+            <Link className="text-accent underline" href="/methods/#l2">L2</Link>.</>}>
         <DeepDive id="calibration" title="Is the year realistic?" meta="1 chart · 1 table"
           summary={`${inBand} of ${targets.length} indicators lie inside their target range.`}>
           <p className="mb-4 max-w-3xl text-sm leading-relaxed">
             The ranges are set from published statistics where they exist (the German Federal Statistical Office, Eurostat,
             NHS England, the OECD) and are documented with their sources and reasoning in
-            the <a className="text-accent underline" href={repoFile("docs/calibration_register.md")}>calibration register</a>.
+            the <RepoLink file="docs/calibration_register.md">calibration register</RepoLink>{CODE_PUBLIC ? "" : " of the project"}.
             The dot is the simulated hospital. These figures are measured in the simulation itself, before the systems record
             it, and each has its own definition, listed below. Some therefore differ a little from the figures on the other
             pages, which come from the records: counts are scaled to a year of 365.25 days, cancelled day cases are left out,
@@ -309,7 +313,7 @@ export default function JourneyPage() {
             <p>
               <span className="font-medium text-ink">Groups, not people.</span> The site shows no single patient: every count covers
               at least {MIN_CELL} cases, smaller categories are merged, and no record number, date of birth or time of a single
-              stay leaves the platform (decision D-059 in <a className="text-accent underline" href={repoFile("docs/decisions.md")}>the design decisions</a>).
+              stay leaves the platform{CODE_PUBLIC && <> (decision D-059 in <a className="text-accent underline" href={repoFile("docs/decisions.md")}>the design decisions</a>)</>}.
               A system that sent messages for fewer than {MIN_CELL} cases of a group is left out, like the rare steps.
             </p>
           </div>

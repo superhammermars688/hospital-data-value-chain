@@ -10,7 +10,7 @@ import { MIN_CELL } from "@/lib/cohort";
 import { SYSTEM_SHORT } from "@/lib/glossary";
 import { fmt, million } from "@/lib/format";
 import { DEFECTS, DEFECT_TYPE_KEY } from "@/lib/labels";
-import { repoFile } from "@/lib/site";
+import { MethodDocument, RepoLink } from "@/components/Repo";
 import data from "@data/platform.json";
 import site from "@data/site.json";
 
@@ -191,7 +191,7 @@ export default function PlatformPage() {
               terms: "metric first-order temporal logic, robustness",
             },
           ]}
-          practice={<>Otherwise a meeting is about whose number is right, not about what to do. Here <a className="text-accent underline" href={repoFile("bi/metrics.yaml")}>one dictionary</a> defines every figure, and all reports use it.</>} />
+          practice={<>Otherwise a meeting is about whose number is right, not about what to do. Here <RepoLink file="bi/metrics.yaml">one dictionary</RepoLink> defines every figure, and all reports use it.</>} />
 
         <Section id="result" eyebrow="The result" title="Almost every hidden error was found" className="pt-6">
           <div className="grid gap-8 rounded-2xl bg-white p-5 ring-1 ring-black/[0.06] sm:p-8 xl:grid-cols-[20rem_1fr] xl:gap-14">
@@ -234,7 +234,7 @@ export default function PlatformPage() {
       </Container>
 
       <Specialists title="How it is built and checked"
-        intro={<>The method and its references are in the <a className="text-accent underline" href={repoFile("docs/methods/L4_data_platform.md")}>L4 method document</a>.</>}>
+        intro={<>The method and its references are in the <MethodDocument layer="L4" file="L4_data_platform.md" />.</>}>
             <DeepDive id="layers" title="Seven layers, each with one job" meta="dbt on DuckDB"
               summary="From raw data to reports. From the fifth layer on, every identifier is a pseudonym.">
               <p className="mb-5 max-w-3xl text-sm leading-relaxed">

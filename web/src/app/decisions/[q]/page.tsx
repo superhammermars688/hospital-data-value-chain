@@ -5,7 +5,7 @@ import { Container } from "@/components/ui";
 import { DeepDive, Eyebrow, MethodSource, PagerCard, Specialists, StepProgress } from "@/components/story";
 import { ANSWERS } from "@/lib/decisions";
 import { QUESTIONS, question } from "@/lib/questions";
-import { repoFile } from "@/lib/site";
+import { MethodDocument } from "@/components/Repo";
 import { q1, q2, q3, q4, q5, q6, q7, q8, type Question } from "../questions";
 
 // One page per management question: the question and its answer, the method in plain words beside
@@ -73,7 +73,7 @@ export default async function QuestionPage({ params }: { params: Promise<{ q: st
       </Container>
 
       <Specialists title="The method and the detail"
-        intro={<>All methods of this step and their references are in the <a className="text-accent underline" href={repoFile("docs/methods/L6_decisions.md")}>L6 method document</a>.</>}>
+        intro={<>All methods of this step and their references are in the <MethodDocument layer="L6" file="L6_decisions.md" />.</>}>
         {more.map((p) => <DeepDive key={p.id} id={p.id} title={p.title} summary={p.summary} meta={p.meta}>{p.body}</DeepDive>)}
       </Specialists>
 

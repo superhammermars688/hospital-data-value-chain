@@ -6,7 +6,7 @@ import { DeepDive, PlainMethods, SourceKey, SourceMark, Specialists, StepHero, S
 import { ANSWERS, FORECAST, MODEL_GAP, WAIT_OPTIONS } from "@/lib/decisions";
 import { date, fmt } from "@/lib/format";
 import { QUESTIONS, question } from "@/lib/questions";
-import { repoFile } from "@/lib/site";
+import { MethodDocument } from "@/components/Repo";
 import data from "@data/decisions.json";
 import site from "@data/site.json";
 import { ForecastPicture, RemindersPicture, WaitPicture } from "./pictures";
@@ -145,7 +145,7 @@ export default function DecisionsPage() {
 
       <Specialists title="How the answers were checked"
         intro={<>The hospital is simulated, so the true answer is known and the analysis can be marked against it. The methods
-          are in the <a className="text-accent underline" href={repoFile("docs/methods/L6_decisions.md")}>L6 method document</a>.</>}>
+          are in the <MethodDocument layer="L6" file="L6_decisions.md" />.</>}>
         <DeepDive id="check" title="We hid an effect in the data, and the analysis found it" meta="1 chart"
           summary={`Hidden: ${fmt.signed(100 * s6.true_effect, 1)} percentage points. Found: ${fmt.signed(100 * s6.estimate, 1)}.`}>
           <div className="max-w-3xl rounded-2xl bg-white p-6 ring-1 ring-black/[0.06] sm:p-8">

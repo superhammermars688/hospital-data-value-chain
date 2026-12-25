@@ -9,7 +9,7 @@ import { fmt } from "@/lib/format";
 import { CENTRE_COLOR, MIN_CELL, group } from "@/lib/cohort";
 import { DISEASES, GROUPS_ALL, GROUPS_HALF, areaShare, caseBars, disease, level, levelDots } from "@/lib/cost";
 import { dashboard } from "@/lib/dashboards";
-import { repoFile } from "@/lib/site";
+import { MethodDocument } from "@/components/Repo";
 import data from "@data/cost.json";
 import site from "@data/site.json";
 
@@ -268,7 +268,7 @@ export default function CostPage() {
 
       <Specialists title="How the cost was calculated and checked"
         intro={<>The method is the one German hospitals use to report their costs (InEK), explained in
-          the <a className="text-accent underline" href={repoFile("docs/methods/L5_costing.md")}>L5 method document</a>.</>}>
+          the <MethodDocument layer="L5" file="L5_costing.md" />.</>}>
         <DeepDive id="check" title="Checked: not one cent lost" meta="2 checks"
           summary={`The ledger of ${fmt.eurM(ledger)} adds up to the cent, and the cost lands where the work was done.`}>
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">

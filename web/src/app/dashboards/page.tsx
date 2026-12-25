@@ -4,7 +4,8 @@ import { OpenInTableau } from "@/components/Dashboards";
 import { Container, DataTable } from "@/components/ui";
 import { Eyebrow, PagerCard } from "@/components/story";
 import { DASHBOARDS, type Dashboard } from "@/lib/dashboards";
-import { repoFile } from "@/lib/site";
+import { RepoLink } from "@/components/Repo";
+import { CODE_PUBLIC, repoFile } from "@/lib/site";
 import data from "@data/decisions.json";
 
 // The two Tableau dashboards, each with its question, the picture, what it shows and what a visitor
@@ -56,7 +57,7 @@ function One({ d, n }: { d: Dashboard; n: number }) {
       </div>
       <p className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-[0.9375rem]">
         <Link href={d.more.href} prefetch={false} className="font-medium text-accent hover:underline">{d.more.label}<span aria-hidden="true"> →</span></Link>
-        <a href={repoFile(d.workbook)} className="font-medium text-accent hover:underline">Get the workbook (.twbx)</a>
+        {CODE_PUBLIC && <a href={repoFile(d.workbook)} className="font-medium text-accent hover:underline">Get the workbook (.twbx)</a>}
       </p>
     </section>
   );
@@ -87,7 +88,7 @@ export default function DashboardsPage() {
           <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[1fr_1.4fr]">
             <dl className="space-y-6">
               {[
-                { t: "One definition for each figure", d: <>{data.d1.metrics} key figures are defined once, each with its source and formula, in <a className="text-accent underline" href={repoFile("bi/metrics.yaml")}>one dictionary</a>. Both dashboards use it.</> },
+                { t: "One definition for each figure", d: <>{data.d1.metrics} key figures are defined once, each with its source and formula, in <RepoLink file="bi/metrics.yaml">one dictionary</RepoLink>. Both dashboards use it.</> },
                 { t: "The same figures as the model", d: <>The model writes both workbooks at the end of a run, and a test compares them with its results. Both were then opened and checked in Tableau.</> },
                 { t: "Groups only", d: <>No row stands for a patient, and no count is below 10, because anyone can download the data of a public dashboard.</> },
               ].map((x) => (

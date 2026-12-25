@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Callout, Container, PageHeader } from "@/components/ui";
 import { mdBlock } from "@/lib/markdown";
-import { repoFile, SITE } from "@/lib/site";
+import { asset, CODE_PUBLIC, repoFile, SITE } from "@/lib/site";
 import data from "@data/methods.json";
 import site from "@data/site.json";
 
@@ -34,16 +34,16 @@ export default function PrivacyPage() {
         <div className="grid gap-10 py-12 lg:grid-cols-[1fr_18rem] lg:items-start">
           <article className="prose-doc min-w-0" dangerouslySetInnerHTML={{ __html: mdBlock(data.privacy.markdown) }} />
           <aside className="space-y-4 lg:sticky lg:top-28">
-            <Callout title="The full statement">
+            {CODE_PUBLIC && <Callout title="The full statement">
               This page shows <a className="text-accent underline" href={repoFile(data.privacy.file)}>docs/privacy.md</a> from
               the repository, rendered when the site is built.
-            </Callout>
+            </Callout>}
             <div className="rounded-lg border border-line p-5 text-sm leading-relaxed">
               <p className="font-semibold text-ink">Licences</p>
               <p className="mt-1">
-                Code under the {SITE.licenceCode} licence; documents and synthetic data under {SITE.licenceContent}. Standards,
+                {CODE_PUBLIC ? `Code under the ${SITE.licenceCode} licence; documents` : "Documents"} and synthetic data under {SITE.licenceContent}. Standards,
                 code systems and software by others keep their own terms: see the{" "}
-                <a className="text-accent underline" href={repoFile("THIRD_PARTY_NOTICES.md")}>third-party notices</a>.
+                <a className="text-accent underline" href={CODE_PUBLIC ? repoFile("THIRD_PARTY_NOTICES.md") : asset("/third-party-notices.txt")}>third-party notices</a>.
               </p>
             </div>
             <div className="rounded-lg border border-line p-5 text-sm leading-relaxed">

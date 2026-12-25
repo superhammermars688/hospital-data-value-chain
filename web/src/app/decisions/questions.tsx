@@ -11,7 +11,8 @@ import { date, fmt, month, words } from "@/lib/format";
 import { DEPARTMENTS, SPECIALTIES } from "@/lib/labels";
 import { MEASURES } from "@/lib/scenarios";
 import { dashboard } from "@/lib/dashboards";
-import { repoFile } from "@/lib/site";
+import { RepoLink } from "@/components/Repo";
+import { CODE_PUBLIC, repoFile } from "@/lib/site";
 import cost from "@data/cost.json";
 import data from "@data/decisions.json";
 import site from "@data/site.json";
@@ -195,7 +196,7 @@ export function q1(): Question {
         summary: "One metric dictionary, and no figure on fewer than 10 cases.",
         body: <>
           <p className="max-w-3xl text-sm leading-relaxed">
-            The <a className="text-accent underline" href={repoFile("bi/metrics.yaml")}>metric dictionary</a> defines{" "}
+            The <RepoLink file="bi/metrics.yaml">metric dictionary</RepoLink> defines{" "}
             {d1.metrics} figures, each with its name, formula, source and unit. The website, the dashboards and the reports
             read the same tables of the data platform. {words(indicators.length, true)} of them are shown here, for the hospital and
             every department, by month and year. A cell with fewer than 10 cases would lose its value (statistical disclosure
@@ -738,9 +739,9 @@ export function q8(): Question {
               Theatre capacity shortens the queue; it does not add volume, because the demand is the same. One room fewer has
               no steady state: the booked demand exceeds what 25 sessions hold, and the queue grows all year. Fuller booking
               works, as D5 recommends. Shorter stays relieve the emergency side: fewer days with full units, fewer admitted
-              patients waiting for a bed. This agrees with <Link className="text-accent underline" href="/decisions/d4/">D4</Link>: the medical wards are limited by beds, not by theatre time.
-              Method: <a className="text-accent underline" href={repoFile("docs/methods/L6_decisions.md")}>L6 decisions</a>. The{" "}
-              <Link className="text-accent underline" href="/methods/">methods page</Link> lists every source.
+              patients waiting for a bed. This agrees with <Link className="text-accent underline" href="/decisions/d4/">D4</Link>: the medical wards are limited by beds, not by theatre time.{" "}
+              {CODE_PUBLIC && <>Method: <a className="text-accent underline" href={repoFile("docs/methods/L6_decisions.md")}>L6 decisions</a>. </>}The{" "}
+              <Link className="text-accent underline" href={CODE_PUBLIC ? "/methods/" : "/methods/#l6"}>methods page</Link> lists every source.
             </Callout>
           </div>
         </>,
